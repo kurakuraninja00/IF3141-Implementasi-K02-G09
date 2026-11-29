@@ -13,6 +13,7 @@
         "security/rules.xml",
         "views/master_views.xml",
         "views/system_views.xml",
+        "views/menus.xml",
         "data/config.xml",
     ],
 }
