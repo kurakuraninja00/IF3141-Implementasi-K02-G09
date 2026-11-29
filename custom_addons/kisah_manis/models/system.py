@@ -72,6 +72,8 @@ class AccountWizard(models.TransientModel):
     def action_save(self):
         require_system(self.env)
         self.ensure_one()
+        if not (self.policy or "").strip():
+            raise ValidationError("Ketentuan Manajemen wajib diisi.")
         if not self.branch_ids:
             raise ValidationError("Pilih minimal satu gerai.")
         if self.role in ("operations", "head") and not self.division:
@@ -89,7 +91,8 @@ class AccountWizard(models.TransientModel):
             user = self.user_id.sudo()
             if not user.km_managed or user.has_group("base.group_system"):
                 raise AccessError("Akun di luar modul Kisah Manis tidak dapat diubah.")
-            allowed = self.env.ref("base.group_user") | self.env.ref("base.group_partner_manager")
+            internal_group = self.env.ref("base.group_user")
+            allowed = internal_group | internal_group.trans_implied_ids | self.env.ref("base.group_partner_manager")
             allowed |= self.env.ref("kisah_manis.group_member")
             for key, _label in ROLES:
                 allowed |= self.env.ref("kisah_manis.group_" + key)
@@ -141,6 +144,8 @@ class AccessWizard(models.TransientModel):
     def action_save(self):
         require_system(self.env)
         self.ensure_one()
+        if not (self.policy or "").strip():
+            raise ValidationError("Ketentuan Manajemen wajib diisi.")
         self.access_id._km_check_target()
         if self.perm_unlink and self.access_id.sudo().model_id.model not in ("km.ingredient", "km.recipe.line", "km.opening"):
             raise ValidationError("Penghapusan hanya tersedia untuk acuan/rincian belum tervalidasi dan draf stok awal.")
