@@ -11,6 +11,8 @@
         "security/groups.xml",
         "security/ir.model.access.csv",
         "security/rules.xml",
+        "views/master_views.xml",
+        "views/system_views.xml",
         "data/config.xml",
     ],
 }
