@@ -1,0 +1,16 @@
+{
+    "name": "Kisah Manis - Data Master dan Akses",
+    "summary": "FR-01 dan FR-02, prototipe Milestone 4 Orang 1",
+    "version": "17.0.1.0.0",
+    "license": "LGPL-3",
+    "author": "IF3141 K02 G09",
+    "category": "Inventory",
+    "depends": ["stock", "purchase", "mail"],
+    "application": True,
+    "data": [
+        "security/groups.xml",
+        "security/ir.model.access.csv",
+        "security/rules.xml",
+        "data/config.xml",
+    ],
+}
