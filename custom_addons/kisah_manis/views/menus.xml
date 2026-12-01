@@ -25,7 +25,7 @@
 <record id="action_config" model="ir.actions.act_window"><field name="name">Konfigurasi Sistem</field><field name="res_model">km.config</field><field name="view_mode">tree,form</field>
 </record>
 <record id="action_account_new" model="ir.actions.act_window"><field name="name">Formulir Akun Pengguna</field><field name="res_model">km.account.wizard</field><field name="view_mode">form</field><field name="target">new</field></record>
-<menuitem id="menu_root" name="Kisah Manis" sequence="10" groups="group_member"/>
+<menuitem id="menu_root" name="Kisah Manis" sequence="10" groups="group_member,group_finance"/>
 <menuitem id="menu_master" name="Data Master" parent="menu_root" sequence="10"/>
 <menuitem id="menu_system" name="Pengelolaan Sistem" parent="menu_root" sequence="20" groups="group_system"/>
 <menuitem id="menu_ingredients" name="Daftar Acuan Bahan Baku" parent="menu_master" action="action_ingredients" sequence="10" groups="group_member"/>

@@ -140,8 +140,11 @@ class TestNativeInventory(TransactionCase):
         wizard.action_save()
         finance = self.env["res.users"].search([("login", "=", "km_native_finance")])
         self.assertTrue(finance.has_group("kisah_manis.group_finance"))
+        self.assertFalse(finance.has_group("kisah_manis.group_member"))
         self.assertFalse(finance.has_group("purchase.group_purchase_user"))
         self.assertFalse(finance.has_group("stock.group_stock_user"))
+        with self.assertRaises(AccessError):
+            self.milk.with_user(finance).read(["name"])
 
         sunda_po = self._po(self.sunda, "P00001")
         dago_po = self._po(self.dago, "P00002")
