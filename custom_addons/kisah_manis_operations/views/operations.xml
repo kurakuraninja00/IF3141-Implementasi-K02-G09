@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <menuitem id="menu_operations" name="Perpindahan dan Penghitungan" parent="kisah_manis.menu_root" sequence="40" groups="kisah_manis.group_head,kisah_manis.group_keeper,kisah_manis.group_operations" />
+  <record id="count_tree" model="ir.ui.view">
+    <field name="name">count_tree</field>
+    <field name="model">km.physical.count</field>
+    <field name="arch" type="xml">
+      <tree>
+        <field name="name" />
+        <field name="branch_id" />
+        <field name="period_start" />
+        <field name="period_end" />
+        <field name="progress" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="count_form" model="ir.ui.view">
+    <field name="name">count_form</field>
+    <field name="model">km.physical.count</field>
+    <field name="arch" type="xml">
+      <form string="Jadwal dan Rekap Penghitungan Fisik">
+        <header>
+          <button name="action_schedule" type="object" string="Jalankan Jadwal" class="oe_highlight" invisible="state != 'draft'" groups="kisah_manis.group_head" />
+          <button name="action_complete" type="object" string="Susun Rekap" class="oe_highlight" invisible="state != 'scheduled'" groups="kisah_manis.group_head" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <div class="oe_title">
+            <h1>
+              <field name="name" readonly="state != 'draft'" />
+            </h1>
+          </div>
+          <group>
+            <group>
+              <field name="branch_id" readonly="state != 'draft'" />
+              <field name="period_start" readonly="state != 'draft'" />
+              <field name="period_end" readonly="state != 'draft'" />
+            </group>
+            <group>
+              <field name="progress" />
+              <field name="completed_by" />
+              <field name="completed_at" />
+            </group>
+          </group>
+          <field name="line_ids" readonly="state != 'draft'">
+            <tree editable="bottom">
+              <field name="branch_id" column_invisible="True" />
+              <field name="location_id" domain="[('branch_id','=',parent.branch_id)]" />
+              <field name="ingredient_id" domain="[('branch_id','=',parent.branch_id),('state','=','validated')]" />
+              <field name="scheduled_date" />
+              <field name="assigned_user_id" />
+              <field name="quantity" readonly="True" />
+              <field name="uom_id" />
+              <field name="counted" />
+            </tree>
+          </field>
+          <p>Petugas mengisi dan menyimpan hasil melalui menu Hasil Hitung Fisik. Nilai nol menjadi hasil sah setelah Simpan Hasil ditekan. Rekap selesai menjadi masukan UC-10.</p>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="line_tree" model="ir.ui.view">
+    <field name="name">line_tree</field>
+    <field name="model">km.physical.count.line</field>
+    <field name="arch" type="xml">
+      <tree create="false">
+        <field name="count_id" />
+        <field name="location_id" />
+        <field name="ingredient_id" />
+        <field name="assigned_user_id" />
+        <field name="scheduled_date" />
+        <field name="quantity" />
+        <field name="uom_id" />
+        <field name="counted" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="line_form" model="ir.ui.view">
+    <field name="name">line_form</field>
+    <field name="model">km.physical.count.line</field>
+    <field name="arch" type="xml">
+      <form string="Formulir Hasil Hitung Fisik" create="false">
+        <header>
+          <button name="action_save_count" type="object" string="Simpan Hasil" class="oe_highlight" invisible="state != 'scheduled'" />
+          <field name="state" widget="statusbar" />
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="count_id" readonly="True" />
+              <field name="location_id" readonly="True" />
+              <field name="ingredient_id" readonly="True" />
+              <field name="assigned_user_id" readonly="True" />
+              <field name="scheduled_date" readonly="True" />
+            </group>
+            <group>
+              <field name="quantity" readonly="state != 'scheduled'" />
+              <field name="uom_id" />
+              <field name="counted" />
+              <field name="counted_at" />
+            </group>
+          </group>
+          <p>Isi jumlah dalam satuan yang ditampilkan, simpan perubahan formulir, lalu tekan Simpan Hasil. Pencatatan fisik tidak mengubah saldo persediaan.</p>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="transaction_tree" model="ir.ui.view">
+    <field name="name">transaction_tree</field>
+    <field name="model">km.material.transaction</field>
+    <field name="arch" type="xml">
+      <tree>
+        <field name="name" />
+        <field name="kind" />
+        <field name="branch_id" />
+        <field name="request_reference" />
+        <field name="ingredient_id" />
+        <field name="quantity" />
+        <field name="uom_id" />
+        <field name="state" />
+      </tree>
+    </field>
+  </record>
+  <record id="transaction_form" model="ir.ui.view">
+    <field name="name">transaction_form</field>
+    <field name="model">km.material.transaction</field>
+    <field name="arch" type="xml">
+      <form string="Perpindahan dan Pemakaian Bahan">
+        <header>
+          <field name="state" widget="statusbar" />
+          <button name="action_post" type="object" string="Konfirmasi Penerimaan" class="oe_highlight" invisible="kind != 'transfer' or state != 'draft'" groups="kisah_manis.group_operations" />
+          <button name="action_post" type="object" string="Catat Pemakaian" class="oe_highlight" invisible="kind != 'usage' or state != 'draft'" groups="kisah_manis.group_operations" />
+        </header>
+        <sheet>
+          <group>
+            <group>
+              <field name="name" readonly="state != 'draft'" />
+              <field name="kind" readonly="state != 'draft'" />
+              <field name="branch_id" readonly="state != 'draft'" />
+              <field name="request_reference" invisible="kind != 'transfer'" required="kind == 'transfer'" readonly="state != 'draft'" />
+              <field name="date" readonly="state != 'draft'" />
+            </group>
+            <group>
+              <field name="source_id" domain="[('branch_id','=',branch_id)]" readonly="state != 'draft'" />
+              <field name="destination_id" domain="[('branch_id','=',branch_id)]" invisible="kind != 'transfer'" required="kind == 'transfer'" readonly="state != 'draft'" />
+              <field name="ingredient_id" domain="[('branch_id','=',branch_id),('state','=','validated')]" readonly="state != 'draft'" />
+              <field name="quantity" readonly="state != 'draft'" />
+              <field name="uom_id" readonly="state != 'draft'" />
+            </group>
+          </group>
+          <field name="note" readonly="state != 'draft'" />
+          <group>
+            <field name="posted_by" />
+            <field name="posted_at" />
+          </group>
+          <group string="Saldo Inventory">
+            <field name="source_balance" />
+            <field name="destination_balance" invisible="kind != 'transfer'" />
+            <field name="stock_uom_id" />
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_counts" model="ir.actions.act_window">
+    <field name="name">Jadwal Penghitungan Fisik</field>
+    <field name="res_model">km.physical.count</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <menuitem id="menu_counts" name="Jadwal Penghitungan Fisik" parent="menu_operations" action="action_counts" sequence="70" />
+  <record id="action_results" model="ir.actions.act_window">
+    <field name="name">Formulir Hasil Hitung Fisik</field>
+    <field name="res_model">km.physical.count.line</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <menuitem id="menu_results" name="Formulir Hasil Hitung Fisik" parent="menu_operations" action="action_results" sequence="90" />
+  <record id="action_recaps" model="ir.actions.act_window">
+    <field name="name">Rekap Penghitungan Fisik</field>
+    <field name="res_model">km.physical.count</field>
+    <field name="view_mode">tree,form</field>
+    <field name="domain">[('state','=','done')]</field>
+  </record>
+  <menuitem id="menu_recaps" name="Rekap Penghitungan Fisik" parent="menu_operations" action="action_recaps" sequence="110" />
+  <record id="action_transfers" model="ir.actions.act_window">
+    <field name="name">Formulir Perpindahan Bahan</field>
+    <field name="res_model">km.material.transaction</field>
+    <field name="view_mode">tree,form</field>
+    <field name="domain">[('kind','=','transfer')]</field>
+    <field name="context">{'default_kind': 'transfer'}</field>
+  </record>
+  <menuitem id="menu_transfers" name="Formulir Perpindahan Bahan" parent="menu_operations" action="action_transfers" sequence="130" />
+  <record id="action_usage" model="ir.actions.act_window">
+    <field name="name">Formulir Pemakaian Bahan</field>
+    <field name="res_model">km.material.transaction</field>
+    <field name="view_mode">tree,form</field>
+    <field name="domain">[('kind','=','usage')]</field>
+    <field name="context">{'default_kind': 'usage'}</field>
+  </record>
+  <menuitem id="menu_usage" name="Formulir Pemakaian Bahan" parent="menu_operations" action="action_usage" sequence="150" />
+</odoo>

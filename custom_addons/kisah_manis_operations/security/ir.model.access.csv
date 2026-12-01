@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_physical_count_head,physical_count head,model_km_physical_count,kisah_manis.group_head,1,1,1,1
+access_physical_count_keeper,physical_count keeper,model_km_physical_count,kisah_manis.group_keeper,1,1,0,0
+access_physical_count_operations,physical_count operations,model_km_physical_count,kisah_manis.group_operations,1,1,0,0
+access_physical_count_line_head,physical_count_line head,model_km_physical_count_line,kisah_manis.group_head,1,1,1,1
+access_physical_count_line_keeper,physical_count_line keeper,model_km_physical_count_line,kisah_manis.group_keeper,1,1,0,0
+access_physical_count_line_operations,physical_count_line operations,model_km_physical_count_line,kisah_manis.group_operations,1,1,0,0
+access_material_transaction_head,material_transaction head,model_km_material_transaction,kisah_manis.group_head,1,1,1,1
+access_material_transaction_keeper,material_transaction keeper,model_km_material_transaction,kisah_manis.group_keeper,1,1,1,0
+access_material_transaction_operations,material_transaction operations,model_km_material_transaction,kisah_manis.group_operations,1,1,1,0

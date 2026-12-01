@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="rule_physical_count_branch" model="ir.rule">
+    <field name="name">Potongan E physical_count: cakupan gerai</field>
+    <field name="model_id" ref="model_km_physical_count" />
+    <field name="domain_force">[('branch_id', 'in', user.km_branch_ids.ids)]</field>
+  </record>
+  <record id="rule_physical_count_line_branch" model="ir.rule">
+    <field name="name">Potongan E physical_count_line: cakupan gerai</field>
+    <field name="model_id" ref="model_km_physical_count_line" />
+    <field name="domain_force">[('branch_id', 'in', user.km_branch_ids.ids)]</field>
+  </record>
+  <record id="rule_material_transaction_branch" model="ir.rule">
+    <field name="name">Potongan E material_transaction: cakupan gerai</field>
+    <field name="model_id" ref="model_km_material_transaction" />
+    <field name="domain_force">[('branch_id', 'in', user.km_branch_ids.ids)]</field>
+  </record>
+</odoo>
