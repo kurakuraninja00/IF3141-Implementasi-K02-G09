@@ -139,7 +139,8 @@
               <field name="name" readonly="state != 'draft'" />
               <field name="kind" readonly="state != 'draft'" />
               <field name="branch_id" readonly="state != 'draft'" />
-              <field name="request_reference" invisible="kind != 'transfer'" required="kind == 'transfer'" readonly="state != 'draft'" />
+              <field name="request_id" domain="[('request_type','=','operational'),('state','=','submitted'),('branch_id','=',branch_id)]" invisible="kind != 'transfer'" required="kind == 'transfer' and state == 'draft'" readonly="state != 'draft'" />
+              <field name="request_reference" invisible="kind != 'transfer'" readonly="True" />
               <field name="date" readonly="state != 'draft'" />
             </group>
             <group>

@@ -40,6 +40,8 @@ class Count(models.Model):
                 len(record.line_ids.filtered("counted")), len(record.line_ids))
 
     def _lock(self):
+        if not self:
+            return
         self.check_access_rights("read")
         self.check_access_rule("read")
         self.env.cr.execute("SELECT id FROM km_physical_count WHERE id IN %s ORDER BY id FOR UPDATE",
@@ -151,7 +153,10 @@ class CountLine(models.Model):
         for vals in vals_list:
             if set(vals) & {"quantity", "counted", "counted_at", "state", "branch_id", "uom_id"}:
                 raise AccessError("Isi hasil setelah jadwal dijalankan.")
-        parents = self.env["km.physical.count"].browse([vals["count_id"] for vals in vals_list])
+        parent_ids = [vals.get("count_id", self.env.context.get("default_count_id")) for vals in vals_list]
+        if not all(parent_ids):
+            raise ValidationError("Pilih jadwal penghitungan terlebih dahulu.")
+        parents = self.env["km.physical.count"].browse(parent_ids)
         parents._lock()
         if any(parent.state != "draft" for parent in parents):
             raise UserError("Rencana hanya dapat ditambah saat Draf.")
@@ -164,6 +169,7 @@ class CountLine(models.Model):
         if set(vals) & {"counted", "counted_at", "count_id", "state", "branch_id", "uom_id"}:
             raise AccessError("Penanda hasil diatur melalui tombol Simpan Hasil.")
         if set(vals) == {"quantity"}:
+            self._check_plan()
             for line in self:
                 if line.state != "scheduled" or (not self.env.su and line.assigned_user_id != self.env.user):
                     raise AccessError("Hasil hanya diisi petugas yang ditugaskan selama penghitungan berlangsung.")
@@ -186,6 +192,7 @@ class CountLine(models.Model):
         self.check_access_rule("write")
         self.count_id._lock()
         self.invalidate_recordset()
+        self._check_plan()
         for line in self:
             if line.state != "scheduled" or (not self.env.su and line.assigned_user_id != self.env.user):
                 raise AccessError("Hanya petugas penugasan aktif yang dapat menyimpan hasil.")
@@ -209,6 +216,8 @@ class MaterialTransaction(models.Model):
     name = fields.Char(string="Nomor Transaksi", required=True)
     kind = fields.Selection([("transfer", "Perpindahan"), ("usage", "Pemakaian")], required=True, string="Jenis")
     request_reference = fields.Char(string="Referensi Permintaan Operasional")
+    request_id = fields.Many2one("km.material.request", string="Permintaan Operasional",
+                                 ondelete="restrict", copy=False, index=True)
     date = fields.Date(string="Tanggal", required=True, default=fields.Date.context_today)
     source_id = fields.Many2one("km.location", string="Lokasi Asal", required=True, ondelete="restrict")
     destination_id = fields.Many2one("km.location", string="Lokasi Tujuan", ondelete="restrict")
@@ -220,6 +229,8 @@ class MaterialTransaction(models.Model):
                              default="draft", readonly=True, copy=False, string="Status")
     stock_move_id = fields.Many2one("stock.move", string="Mutasi Inventory", readonly=True,
                                    copy=False, ondelete="restrict")
+    stock_picking_id = fields.Many2one("stock.picking", string="Perpindahan Inventory", readonly=True,
+                                      copy=False, ondelete="restrict")
     posted_by = fields.Many2one("res.users", string="Dikonfirmasi Oleh", readonly=True, copy=False)
     posted_at = fields.Datetime(string="Waktu Konfirmasi", readonly=True, copy=False)
     source_balance = fields.Float(string="Saldo Tersedia Asal", compute="_compute_balances", digits=(14, 4))
@@ -246,7 +257,34 @@ class MaterialTransaction(models.Model):
             if not valid:
                 raise ValidationError("Jumlah harus terbatas dan lebih dari nol.")
 
-    @api.constrains("kind", "source_id", "destination_id", "ingredient_id", "quantity", "uom_id", "branch_id", "request_reference")
+    @api.onchange("request_id")
+    def _onchange_request(self):
+        if self.request_id:
+            self.branch_id = self.request_id.branch_id
+            self.destination_id = self.request_id.destination_id
+            self.request_reference = self.request_id.name
+
+    @api.onchange("kind")
+    def _onchange_kind(self):
+        if self.kind == "usage":
+            self.request_id = False
+            self.request_reference = False
+            self.destination_id = False
+
+    def _check_request(self):
+        for record in self.filtered(lambda item: item.kind == "transfer" and item.request_id):
+            request = record.request_id
+            request.check_access_rights("read")
+            request.check_access_rule("read")
+            if (request.state != "submitted" or request.request_type != "operational"
+                    or request.branch_id != record.branch_id or request.destination_id != record.destination_id):
+                raise ValidationError("Pilih permintaan operasional Diajukan dengan gerai dan tujuan yang sama.")
+            if record.ingredient_id not in request.line_ids.ingredient_id:
+                raise ValidationError("Bahan tidak tercantum pada rincian permintaan.")
+            if record.request_reference != request.name:
+                raise ValidationError("Referensi harus sesuai dengan nomor permintaan yang dipilih.")
+
+    @api.constrains("kind", "source_id", "destination_id", "ingredient_id", "quantity", "uom_id", "branch_id", "request_reference", "request_id")
     def _check_transaction(self):
         for record in self:
             locations = record.source_id | record.destination_id
@@ -266,6 +304,9 @@ class MaterialTransaction(models.Model):
             operational = record.destination_id if record.kind == "transfer" else record.source_id
             if operational.division != record.ingredient_id.division:
                 raise ValidationError("Divisi bahan harus sesuai dengan lokasi operasional.")
+            if record.kind == "usage" and (record.request_id or record.request_reference):
+                raise ValidationError("Referensi permintaan hanya dipakai pada perpindahan bahan.")
+        self._check_request()
 
     def _check_editor(self):
         for record in self:
@@ -274,6 +315,8 @@ class MaterialTransaction(models.Model):
                 raise AccessError("Pemakaian hanya dapat dicatat untuk divisi Anda.")
 
     def _lock(self):
+        if not self:
+            return
         self.check_access_rights("read")
         self.check_access_rule("read")
         self.env.cr.execute("SELECT id FROM km_material_transaction WHERE id IN %s ORDER BY id FOR UPDATE",
@@ -284,9 +327,15 @@ class MaterialTransaction(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             self._check_quantity_values(vals)
-        if any(set(vals) & {"state", "stock_move_id", "posted_by", "posted_at"} for vals in vals_list):
+            request_id = vals.get("request_id", self.env.context.get("default_request_id"))
+            kind = vals.get("kind", self.env.context.get("default_kind"))
+            if kind == "transfer" and not request_id:
+                raise ValidationError("Pilih permintaan operasional yang menjadi acuan perpindahan.")
+            if request_id:
+                vals["request_reference"] = self.env["km.material.request"].browse(request_id).name
+        if any(set(vals) & {"state", "stock_move_id", "stock_picking_id", "posted_by", "posted_at"} for vals in vals_list):
             raise AccessError("Status diatur melalui tindakan konfirmasi.")
-        records = super().create([dict(vals, state="draft", stock_move_id=False, posted_by=False, posted_at=False)
+        records = super().create([dict(vals, state="draft", stock_move_id=False, stock_picking_id=False, posted_by=False, posted_at=False)
                                   for vals in vals_list])
         records._check_editor()
         return records
@@ -294,12 +343,16 @@ class MaterialTransaction(models.Model):
     def write(self, vals):
         self._check_editor()
         self._lock()
-        if set(vals) & {"state", "stock_move_id", "posted_by", "posted_at"}:
+        if set(vals) & {"state", "stock_move_id", "stock_picking_id", "posted_by", "posted_at"}:
             raise AccessError("Status diatur melalui tindakan konfirmasi.")
         if any(record.state != "draft" for record in self):
             raise UserError("Transaksi terkonfirmasi terkunci.")
         self._check_quantity_values(vals)
+        if vals.get("request_id"):
+            vals = dict(vals, request_reference=self.env["km.material.request"].browse(vals["request_id"]).name)
         result = super().write(vals)
+        if any(record.kind == "transfer" and not record.request_id for record in self):
+            raise ValidationError("Pilih permintaan operasional yang menjadi acuan perpindahan.")
         self._check_editor()
         return result
 
@@ -316,6 +369,15 @@ class MaterialTransaction(models.Model):
         if self.state == "done":
             return True
         self._check_transaction()
+        request = self.request_id
+        if self.kind == "transfer":
+            if not request:
+                raise UserError("Tautkan draf lama ke permintaan operasional sebelum konfirmasi.")
+            request.check_access_rights("write")
+            request.check_access_rule("write")
+            self.env.cr.execute("SELECT id FROM km_material_request WHERE id = %s FOR UPDATE", [request.id])
+            request.invalidate_recordset()
+            self._check_request()
         product = self.ingredient_id.product_id
         source = self.source_id.stock_location_id
         destination = self.destination_id.stock_location_id if self.kind == "transfer" else False
@@ -336,6 +398,11 @@ class MaterialTransaction(models.Model):
         rounded = float_round(quantity, precision_rounding=product.uom_id.rounding)
         if rounded <= 0 or not float_is_zero(quantity - rounded, precision_digits=8):
             raise ValidationError("Jumlah tidak sesuai dengan pembulatan satuan Inventory.")
+        if request:
+            requested, delivered = request._operational_quantities()
+            remaining = requested.get(product.id, 0) - delivered.get(product.id, 0)
+            if float_compare(rounded, remaining, precision_rounding=product.uom_id.rounding) > 0:
+                raise UserError("Jumlah perpindahan melebihi sisa kebutuhan permintaan.")
         # Satu kunci produk menyelaraskan pemeriksaan saldo antarkonfirmasi Potongan E.
         self.env.cr.execute("SELECT id FROM product_product WHERE id = %s FOR UPDATE", [product.id])
         inventory = self.env["stock.quant"].sudo().with_company(company)
@@ -343,17 +410,33 @@ class MaterialTransaction(models.Model):
         available = inventory._get_available_quantity(product, source, strict=True)
         if float_compare(available, rounded, precision_rounding=product.uom_id.rounding) < 0:
             raise UserError("Saldo tersedia di lokasi asal tidak mencukupi.")
-        move = self.env["stock.move"].sudo().with_company(company).create({
+        move_values = {
             "name": self.name, "origin": self.request_reference or self.name,
             "product_id": product.id, "product_uom": product.uom_id.id,
             "product_uom_qty": rounded, "quantity": rounded, "picked": True,
             "location_id": source.id, "location_dest_id": destination.id,
             "company_id": company.id, "date": fields.Datetime.now(),
-        })
-        move._action_done()
+        }
+        picking = self.env["stock.picking"]
+        if request:
+            warehouse = self.branch_id.stock_warehouse_id
+            if not warehouse or not warehouse.int_type_id:
+                raise UserError("Petakan gudang dan jenis perpindahan internal gerai sebelum konfirmasi.")
+            picking = picking.sudo().with_company(company).create({
+                "picking_type_id": warehouse.int_type_id.id, "origin": request.name,
+                "location_id": source.id, "location_dest_id": destination.id, "company_id": company.id,
+                "move_ids": [fields.Command.create(move_values)],
+            })
+            picking.action_confirm()
+            picking.button_validate()
+            move = picking.move_ids
+            request.write({"picking_ids": [fields.Command.link(picking.id)]})
+        else:
+            move = self.env["stock.move"].sudo().with_company(company).create(move_values)
+            move._action_done()
         if move.state != "done":
             raise UserError("Mutasi Inventory belum selesai.")
-        return super().write({"state": "done", "stock_move_id": move.id,
+        return super().write({"state": "done", "stock_move_id": move.id, "stock_picking_id": picking.id,
                               "posted_by": self.env.uid, "posted_at": fields.Datetime.now()})
 
     def unlink(self):

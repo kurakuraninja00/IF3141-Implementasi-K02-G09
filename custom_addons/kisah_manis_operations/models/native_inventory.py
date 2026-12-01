@@ -43,16 +43,19 @@ class Branch(models.Model):
                             or self.env.ref(module + "." + key, raise_if_not_found=False)
                             or self.env.ref("kisah_manis." + key, raise_if_not_found=False)
                             or self.env["stock.location"].search([
-                                ("location_id", "=", warehouse.lot_stock_id.id),
+                                ("location_id", "in", (warehouse.view_location_id | warehouse.lot_stock_id).ids),
                                 ("name", "=", division.title()), ("usage", "=", "internal")]))
                 if len(location) > 1:
                     raise ValidationError("Terdapat lokasi operasional ganda. Periksa pemetaan gerai.")
                 if not location:
                     location = self.env["stock.location"].create({
                         "name": division.title(), "usage": "internal",
-                        "location_id": warehouse.lot_stock_id.id, "company_id": warehouse.company_id.id})
+                        "location_id": warehouse.view_location_id.id, "company_id": warehouse.company_id.id})
                 if location.warehouse_id != warehouse or location.usage != "internal":
                     raise ValidationError("Lokasi operasional harus berada dalam gudang gerai yang sama.")
+                # Pisahkan lokasi versi lama tanpa mengganti ID, saldo, atau riwayat mutasinya.
+                if location.location_id == warehouse.lot_stock_id:
+                    location.location_id = warehouse.view_location_id
                 targets[key] = location
             for name, record in targets.items():
                 existing = self.env.ref(module + "." + name, raise_if_not_found=False)
