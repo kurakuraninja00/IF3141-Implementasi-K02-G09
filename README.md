@@ -9,7 +9,7 @@ Add-on `kisah_manis` menyediakan data acuan fiktif untuk Potongan A dan rujukan 
 ### Pasang dan jalankan
 
 1. Jalankan Docker Desktop atau Docker Engine. Salin `.env.example` ke `.env` jika belum ada. Pada `.env` lokal, set `ODOO_DB_NAME=km_m5_demo` dan isi kredensial PostgreSQL. Jika volume sudah ada, pertahankan kredensialnya.
-2. Jalankan perintah PowerShell berikut untuk memasang data bersama dan akun latihan pada database terpisah. Masukkan kata sandi demo minimal 12 karakter saat diminta. Pengulangan menjaga akun, cakupan, dan kata sandi yang sudah tersimpan.
+2. Untuk demo gabungan, pasang semua add-on tim beserta dependensinya sebelum memuat akun latihan. Lalu jalankan perintah PowerShell berikut. Pada demo Potongan A, skrip memasang Kisah Manis bila diperlukan. Masukkan kata sandi demo minimal 12 karakter saat diminta. Pengulangan menjaga akun, cakupan, dan kata sandi yang sudah tersimpan.
 
    ```powershell
    .\scripts\setup_km_demo.ps1
@@ -29,7 +29,7 @@ Add-on `kisah_manis` menyediakan data acuan fiktif untuk Potongan A dan rujukan 
    docker compose up -d
    ```
 
-   Sesuaikan port di URL dengan `ODOO_PORT` bila berbeda. Untuk demo gabungan, pasang semua add-on terlebih dahulu, pastikan **Lock Confirmed Orders** mati di **Purchase → Configuration → Settings**, lalu buat pesanan dari antarmuka dengan penomoran otomatis.
+   Sesuaikan port di URL dengan `ODOO_PORT` bila berbeda. Untuk demo gabungan, pastikan **Lock Confirmed Orders** mati di **Purchase → Configuration → Settings**, lalu buat pesanan dari antarmuka dengan penomoran otomatis. Jika Purchase dipasang setelah akun demo dibuat, tinjau grup bawaan yang ditambahkan Odoo dari akun template sebelum memakai akun demo untuk pengujian akses.
 
 | Login demo | Peran dan cakupan |
 | --- | --- |
