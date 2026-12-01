@@ -219,4 +219,15 @@
     <field name="specification">Beras putih, kemasan 1 kg.</field>
     <field name="lead_days">2</field>
   </record>
+  <record id="supplier_dairy_farm" model="km.supplier">
+    <field name="name">PT Dairy Farm</field>
+    <field name="contact">dairy-farm@example.invalid</field>
+    <field name="branch_id" ref="branch_sunda"/>
+  </record>
+  <record id="supply_dairy_milk" model="km.supply.line">
+    <field name="supplier_id" ref="supplier_dairy_farm"/>
+    <field name="ingredient_id" ref="ingredient_milk_sunda"/>
+    <field name="specification">Susu UHT, satu kemasan 1 L.</field>
+    <field name="lead_days">2</field>
+  </record>
 </odoo>

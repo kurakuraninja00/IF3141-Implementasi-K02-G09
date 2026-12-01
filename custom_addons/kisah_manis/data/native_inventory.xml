@@ -1,0 +1,204 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo noupdate="1">
+  <record id="stock_warehouse_dago" model="stock.warehouse">
+    <field name="name">Gudang Dago</field>
+    <field name="code">KMDG</field>
+    <field name="company_id" ref="base.main_company" />
+  </record>
+  <record id="xmlid_stock_location_dago" model="ir.model.data">
+    <field name="module">kisah_manis</field>
+    <field name="name">stock_location_dago</field>
+    <field name="model">stock.location</field>
+    <field name="res_id" eval="obj(ref('stock_warehouse_dago')).lot_stock_id.id" model="stock.warehouse" />
+    <field name="noupdate" eval="True" />
+  </record>
+  <record id="stock_location_bar_sunda" model="stock.location">
+    <field name="name">Bar</field>
+    <field name="location_id" ref="stock.stock_location_stock" />
+    <field name="usage">internal</field>
+    <field name="company_id" ref="base.main_company" />
+  </record>
+  <record id="stock_location_kitchen_sunda" model="stock.location">
+    <field name="name">Kitchen</field>
+    <field name="location_id" ref="stock.stock_location_stock" />
+    <field name="usage">internal</field>
+    <field name="company_id" ref="base.main_company" />
+  </record>
+  <record id="stock_location_bar_dago" model="stock.location">
+    <field name="name">Bar</field>
+    <field name="location_id" ref="kisah_manis.stock_location_dago" />
+    <field name="usage">internal</field>
+    <field name="company_id" ref="base.main_company" />
+  </record>
+  <record id="stock_location_kitchen_dago" model="stock.location">
+    <field name="name">Kitchen</field>
+    <field name="location_id" ref="kisah_manis.stock_location_dago" />
+    <field name="usage">internal</field>
+    <field name="company_id" ref="base.main_company" />
+  </record>
+  <record id="product_coffee" model="product.product">
+    <field name="name">Biji Kopi Arabika</field>
+    <field name="default_code">KM-COFFEE</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_sugar" model="product.product">
+    <field name="name">Gula Aren Bubuk</field>
+    <field name="default_code">KM-SUGAR</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_milk_sunda" model="product.product">
+    <field name="name">Susu UHT (Kemasan 1 L)</field>
+    <field name="default_code">KM-MILK-SUNDA</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_litre" />
+    <field name="uom_po_id" ref="uom.product_uom_litre" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_vanilla_sunda" model="product.product">
+    <field name="name">Sirup Vanila</field>
+    <field name="default_code">KM-VANILLA-SUNDA</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_litre" />
+    <field name="uom_po_id" ref="uom.product_uom_litre" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_flour_sunda" model="product.product">
+    <field name="name">Tepung Terigu</field>
+    <field name="default_code">KM-FLOUR-SUNDA</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_butter_sunda" model="product.product">
+    <field name="name">Mentega Tawar</field>
+    <field name="default_code">KM-BUTTER-SUNDA</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_tea_dago" model="product.product">
+    <field name="name">Teh Hitam</field>
+    <field name="default_code">KM-TEA-DAGO</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_cocoa_dago" model="product.product">
+    <field name="name">Bubuk Kakao</field>
+    <field name="default_code">KM-COCOA-DAGO</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="product_rice_dago" model="product.product">
+    <field name="name">Beras Putih</field>
+    <field name="default_code">KM-RICE-DAGO</field>
+    <field name="detailed_type">product</field>
+    <field name="uom_id" ref="uom.product_uom_kgm" />
+    <field name="uom_po_id" ref="uom.product_uom_kgm" />
+    <field name="sale_ok" eval="False" />
+    <field name="purchase_ok" eval="True" />
+  </record>
+  <record id="partner_kopi" model="res.partner">
+    <field name="name">PT Pemasok Kopi Contoh</field>
+    <field name="email">pemasok@example.invalid</field>
+    <field name="is_company" eval="True" />
+    <field name="supplier_rank">1</field>
+  </record>
+  <record id="partner_baking_sunda" model="res.partner">
+    <field name="name">CV Bahan Kue Contoh Sunda</field>
+    <field name="email">bahan-kue@example.invalid</field>
+    <field name="is_company" eval="True" />
+    <field name="supplier_rank">1</field>
+  </record>
+  <record id="partner_beverage_dago" model="res.partner">
+    <field name="name">CV Minuman Contoh Dago</field>
+    <field name="email">minuman-dago@example.invalid</field>
+    <field name="is_company" eval="True" />
+    <field name="supplier_rank">1</field>
+  </record>
+  <record id="partner_kitchen_dago" model="res.partner">
+    <field name="name">CV Bahan Dapur Contoh Dago</field>
+    <field name="email">dapur-dago@example.invalid</field>
+    <field name="is_company" eval="True" />
+    <field name="supplier_rank">1</field>
+  </record>
+  <record id="partner_dairy_farm" model="res.partner">
+    <field name="name">PT Dairy Farm</field>
+    <field name="email">dairy-farm@example.invalid</field>
+    <field name="is_company" eval="True" />
+    <field name="supplier_rank">1</field>
+  </record>
+  <record id="seller_kopi" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_kopi" />
+    <field name="product_id" ref="product_coffee" />
+    <field name="delay">3</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_milk_sunda" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_kopi" />
+    <field name="product_id" ref="product_milk_sunda" />
+    <field name="delay">2</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_vanilla_sunda" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_kopi" />
+    <field name="product_id" ref="product_vanilla_sunda" />
+    <field name="delay">3</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_flour_sunda" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_baking_sunda" />
+    <field name="product_id" ref="product_flour_sunda" />
+    <field name="delay">2</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_butter_sunda" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_baking_sunda" />
+    <field name="product_id" ref="product_butter_sunda" />
+    <field name="delay">3</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_tea_dago" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_beverage_dago" />
+    <field name="product_id" ref="product_tea_dago" />
+    <field name="delay">4</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_cocoa_dago" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_kitchen_dago" />
+    <field name="product_id" ref="product_cocoa_dago" />
+    <field name="delay">3</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_rice_dago" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_kitchen_dago" />
+    <field name="product_id" ref="product_rice_dago" />
+    <field name="delay">2</field>
+    <field name="price">10000</field>
+  </record>
+  <record id="seller_dairy_milk" model="product.supplierinfo">
+    <field name="partner_id" ref="partner_dairy_farm" />
+    <field name="product_id" ref="product_milk_sunda" />
+    <field name="delay">2</field>
+    <field name="price">16000</field>
+  </record>
+</odoo>

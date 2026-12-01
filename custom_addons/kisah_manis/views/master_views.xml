@@ -77,12 +77,13 @@
     <record id="opening_form" model="ir.ui.view"><field name="name">km.opening.form</field><field name="model">km.opening</field>
         <field name="arch" type="xml">
             <form string="Formulir Pencatatan Stok Awal per Lokasi">
-            <header><button name="action_submit" type="object" string="Periksa dan Kirim Stok Awal" class="oe_highlight"/><field name="state" widget="statusbar"/></header>
-            <sheet><div class="alert alert-warning" role="status">Integrasi stok bersama belum tersedia. Penyimpanan formulir hanya menyimpan draf dan tidak menambah saldo.</div>
+            <header><button name="action_submit" type="object" string="Catat Stok Awal di Inventory" class="oe_highlight" invisible="state != 'draft'"/><field name="state" widget="statusbar"/></header>
+            <sheet><div class="alert alert-info" role="status">Simpan sebagai draf sebelum mencatat stok. Tindakan pencatatan menggunakan lokasi dan produk Inventory yang terpetakan.</div>
                 <group><group><field name="location_id" options="{'no_create':True}"/><field name="branch_id" readonly="1"/>
                     <field name="ingredient_id" domain="[('state','=','validated'),('branch_id','=',branch_id)]" options="{'no_create':True}"/></group>
                     <group><field name="quantity"/><field name="uom_id" options="{'no_create':True}"/></group></group>
                 <group><field name="instruction" readonly="1"/><field name="result" readonly="1"/></group>
+                <group groups="stock.group_stock_user"><field name="stock_move_id" invisible="state != 'posted'"/></group>
             </sheet>
         </form></field></record>
 </odoo>
