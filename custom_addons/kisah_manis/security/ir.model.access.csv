@@ -32,8 +32,3 @@ access_access_wizard,KM access_wizard,model_km_access_wizard,group_system,1,1,1,
 access_res_users_read,KM res_users baca,base.model_res_users,group_system,1,0,0,0
 access_ir_model_access_read,KM ir_model_access baca,base.model_ir_model_access,group_system,1,0,0,0
 access_ir_model_read,KM nama model data master baca,base.model_ir_model,group_system,1,0,0,0
-access_finance_po,KM Finance baca po,purchase.model_purchase_order,group_finance,1,0,0,0
-access_finance_po_line,KM Finance baca po_line,purchase.model_purchase_order_line,group_finance,1,0,0,0
-access_finance_receipt,KM Finance baca receipt,stock.model_stock_picking,group_finance,1,0,0,0
-access_finance_move,KM Finance baca move,stock.model_stock_move,group_finance,1,0,0,0
-access_finance_move_line,KM Finance baca move_line,stock.model_stock_move_line,group_finance,1,0,0,0

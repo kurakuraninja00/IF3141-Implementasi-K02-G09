@@ -418,7 +418,7 @@ class Opening(models.Model):
         product = self.ingredient_id.product_id
         location = self.location_id.stock_location_id
         if not product or not location:
-            raise UserError("Saldo belum tercatat. Petakan bahan dan lokasi ke Inventory Odoo terlebih dahulu.")
+            raise UserError("Saldo belum tercatat. Minta pemilik modul integrasi memetakan bahan dan lokasi ini ke Inventory Odoo.")
         self.location_id._check_native_location()
         self.ingredient_id._check_native_product()
         if location.company_id not in self.env.companies or product.company_id not in (self.env["res.company"], location.company_id):

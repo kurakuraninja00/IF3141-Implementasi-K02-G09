@@ -99,7 +99,8 @@ class AccountWizard(models.TransientModel):
             allowed = internal_group | internal_group.trans_implied_ids | self.env.ref("base.group_partner_manager")
             allowed |= self.env.ref("kisah_manis.group_member")
             for key, _label in ROLES:
-                allowed |= self.env.ref("kisah_manis.group_" + key)
+                group = self.env.ref("kisah_manis.group_" + key)
+                allowed |= group | group.trans_implied_ids
             if user.groups_id - allowed:
                 raise AccessError("Akun memiliki grup tambahan. Tinjau lewat administrator Odoo agar hak anggota lain tidak tertimpa.")
             user.write(vals)

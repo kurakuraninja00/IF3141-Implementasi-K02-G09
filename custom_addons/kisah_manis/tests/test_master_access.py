@@ -227,10 +227,43 @@ class TestMasterAccess(TransactionCase):
             "name": "Pemasok Dago", "contact": "contoh@example.invalid", "branch_id": self.dago.id})
         self.assertEqual(supplier.branch_id, self.dago)
 
+    def test_account_edit_preserves_transitive_role_groups(self):
+        stock_user = self.env.ref("stock.group_stock_user")
+        integration = self.env["res.groups"].create({
+            "name": "Grup Uji Modul Pemakai",
+            "implied_ids": [Command.link(stock_user.id)],
+        })
+        self.env.ref("kisah_manis.group_operations").write({"implied_ids": [Command.link(integration.id)]})
+        self.assertIn(integration, self.operator.groups_id)
+        self.assertTrue(self.operator.has_group("stock.group_stock_user"))
+
+        context = self.operator.with_user(self.system).action_km_edit()["context"]
+        wizard = self.env["km.account.wizard"].with_user(self.system).with_context(**context).create({
+            "policy": "Cakupan baru dengan hak Inventory dari modul pemakai",
+            "branch_ids": [Command.set(self.dago.ids)],
+        })
+        wizard.action_save()
+        self.assertIn(integration, self.operator.groups_id)
+        self.assertTrue(self.operator.has_group("stock.group_stock_user"))
+        self.assertEqual(self.operator.km_branch_ids, self.dago)
+        with self.assertRaises(AccessError):
+            self.ingredient.with_user(self.operator).read(["name"])
+
+        wizard.write({"role": "purchasing", "division": False})
+        wizard.action_save()
+        self.assertNotIn(integration, self.operator.groups_id)
+        self.assertFalse(self.operator.has_group("stock.group_stock_user"))
+        self.assertTrue(self.operator.has_group("kisah_manis.group_purchasing"))
+        self.assertEqual(self.operator.km_branch_ids, self.dago)
+
     def test_system_cannot_modify_admin_via_forged_wizard(self):
         wizard = self.env["km.account.wizard"].with_user(self.system).create({
             "user_id": self.env.ref("base.user_admin").id, "name": "No", "login": "no",
             "role": "system", "branch_ids": [Command.set(self.sunda.ids)], "policy": "Demo"})
+        with self.assertRaises(AccessError):
+            wizard.action_save()
+        account = self.env["res.users"].create({"name": "Orang di luar Kisah Manis", "login": "km_test_unmanaged"})
+        wizard.user_id = account
         with self.assertRaises(AccessError):
             wizard.action_save()
 

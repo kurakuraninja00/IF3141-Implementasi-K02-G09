@@ -1,6 +1,6 @@
 param(
     [ValidatePattern('^km_m[45]_[a-z0-9_]+$')]
-    [string]$Database = 'km_m5_native_demo',
+    [string]$Database = 'km_m5_demo',
     [Security.SecureString]$Password
 )
 
