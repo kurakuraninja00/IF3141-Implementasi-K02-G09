@@ -16,6 +16,7 @@
         "views/return_views.xml",
         "views/menus.xml",
         "data/native_data.xml",
+        "data/supplierinfo.xml",
         "data/native_links.xml",
     ],
     "installable": True,

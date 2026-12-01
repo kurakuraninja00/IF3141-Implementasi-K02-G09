@@ -2,7 +2,7 @@ r"""Jalankan HANYA setelah seluruh modul M5 terpasang, melalui Odoo shell.
 
 PowerShell dari root repo:
 Get-Content .\custom_addons\kisah_manis_penerimaan\scripts\seed_demo_po.py -Raw |
-    docker compose exec -T web odoo shell -d km_m5_b_test --no-http
+    docker compose run --rm -T web odoo shell -d km_m5_b_test --no-http
 
 Skrip idempoten: PO dan supplierinfo dibuat maksimal sekali lewat XML ID.
 Jangan gunakan pada database produksi atau database kelompok tanpa koordinasi.

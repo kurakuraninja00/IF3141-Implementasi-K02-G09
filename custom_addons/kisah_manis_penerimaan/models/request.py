@@ -33,7 +33,7 @@ class MaterialRequest(models.Model):
     fulfillment_state = fields.Selection([("none", "Belum Dipenuhi"),
                                           ("progress", "Dalam Pemenuhan"),
                                           ("done", "Terpenuhi")],
-                                         compute="_compute_fulfillment", string="Status Pemenuhan")
+                                         compute="_compute_fulfillment", compute_sudo=True, string="Status Pemenuhan")
 
     @api.depends("request_type", "purchase_order_ids.state", "purchase_order_ids.order_line.qty_received",
                  "picking_ids.state", "state")
@@ -46,8 +46,8 @@ class MaterialRequest(models.Model):
                 orders = record.purchase_order_ids.filtered(lambda p: p.state != "cancel")
                 if not orders:
                     record.fulfillment_state = "none"
-                elif all(o.state == "done" or (o.order_line and all(
-                        l.qty_received >= l.product_qty - 0.0001 for l in o.order_line)) for o in orders):
+                elif all(o.order_line and all(
+                        l.qty_received >= l.product_qty - 0.0001 for l in o.order_line) for o in orders):
                     record.fulfillment_state = "done"
                 else:
                     record.fulfillment_state = "progress"

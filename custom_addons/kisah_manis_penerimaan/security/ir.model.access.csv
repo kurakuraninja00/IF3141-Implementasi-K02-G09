@@ -10,7 +10,7 @@ km_req_line_system,KM rincian permintaan: Pengelola,model_km_material_request_li
 km_check_keeper,KM pemeriksaan: Stock Keeper,model_km_receipt_inspection,kisah_manis.group_keeper,1,1,1,0
 km_check_buy,KM pemeriksaan: Purchasing,model_km_receipt_inspection,kisah_manis.group_purchasing,1,0,0,0
 km_check_system,KM pemeriksaan: Pengelola,model_km_receipt_inspection,kisah_manis.group_system,1,1,1,1
-km_check_line_keeper,KM rincian pemeriksaan: Stock Keeper,model_km_receipt_inspection_line,kisah_manis.group_keeper,1,1,1,0
+km_check_line_keeper,KM rincian pemeriksaan: Stock Keeper,model_km_receipt_inspection_line,kisah_manis.group_keeper,1,1,1,1
 km_check_line_buy,KM rincian pemeriksaan: Purchasing,model_km_receipt_inspection_line,kisah_manis.group_purchasing,1,0,0,0
 km_check_line_system,KM rincian pemeriksaan: Pengelola,model_km_receipt_inspection_line,kisah_manis.group_system,1,1,1,1
 km_return_keeper,KM retur: Stock Keeper,model_km_material_return,kisah_manis.group_keeper,1,1,1,0

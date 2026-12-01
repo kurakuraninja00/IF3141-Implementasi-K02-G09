@@ -125,8 +125,25 @@ class ReceiptInspection(models.Model):
         """Dokumen stock.picking harus sudah Done. Tidak membuat stock.move tambahan."""
         for rec in self:
             rec._check_scope()
-            if rec.state != "checked" or rec.picking_id.state != "done":
-                raise UserError(_("Periksa bahan dan validasi penerimaan di Inventory terlebih dahulu."))
+            if rec.state != "checked":
+                raise UserError(_("Selesaikan pemeriksaan sebelum melakukan konfirmasi."))
+            # Semua bahan ditolak sebelum masuk stok: Odoo tidak dapat memvalidasi
+            # stock.picking dengan kuantitas nol. Selesaikan catatan pemeriksaan
+            # tanpa memutasi stok. PO/picking native tetap terbuka untuk tindak lanjut.
+            if rec.line_ids and all(float_compare(
+                    line.accepted_qty, 0.0,
+                    precision_rounding=line.uom_id.rounding or 0.0001) == 0
+                    for line in rec.line_ids):
+                if rec.picking_id.state == "done" or any(
+                        move.state == "done" and move.quantity > 0
+                        for move in rec.picking_id.move_ids_without_package):
+                    raise ValidationError(_(
+                        "Dokumen Inventory sudah mencatat penerimaan. "
+                        "Pemeriksaan penolakan seluruhnya tidak boleh membukukan stok."))
+                rec.state = "validated"
+                continue
+            if rec.picking_id.state != "done":
+                raise UserError(_("Validasi jumlah yang layak di Inventory terlebih dahulu."))
             for line in rec.line_ids:
                 accepted = sum(m.product_uom._compute_quantity(m.quantity, line.purchase_line_id.product_uom)
                                for m in rec.picking_id.move_ids_without_package
@@ -179,6 +196,11 @@ class ReceiptInspectionLine(models.Model):
             raise UserError(_("Rincian pemeriksaan sudah dikunci."))
         return super().write(vals)
 
+    def unlink(self):
+        if any(r.inspection_id.state != "draft" for r in self):
+            raise UserError(_("Hanya baris pemeriksaan Draf yang boleh dihapus."))
+        return super().unlink()
+
 
 class MaterialReturn(models.Model):
     _name = "km.material.return"
@@ -197,8 +219,32 @@ class MaterialReturn(models.Model):
     reason = fields.Text(string="Alasan / Keputusan Pemasok", required=True)
     state = fields.Selection([("draft", "Draf"), ("done", "Selesai")], default="draft", tracking=True)
 
+    # PostgreSQL UNIQUE memperlakukan beberapa nilai NULL sebagai berbeda:
+    # retur tanpa dokumen Inventory (ditolak sebelum stok) tetap diperbolehkan.
+    _sql_constraints = [
+        ("unique_native_return_picking", "unique(picking_id)",
+         "Satu dokumen Return Odoo hanya boleh digunakan oleh satu catatan retur."),
+    ]
+
+    @api.constrains("picking_id")
+    def _check_unique_native_return(self):
+        for record in self.filtered("picking_id"):
+            duplicate = self.search([
+                ("id", "!=", record.id),
+                ("picking_id", "=", record.picking_id.id),
+            ], limit=1)
+            if duplicate:
+                raise ValidationError(_(
+                    "Dokumen Return Odoo sudah ditautkan ke catatan retur %(name)s.",
+                    name=duplicate.name))
+
     @api.model_create_multi
     def create(self, vals_list):
+        linked_pickings = [v["picking_id"] for v in vals_list if v.get("picking_id")]
+        if linked_pickings and (
+                len(linked_pickings) != len(set(linked_pickings)) or self.search_count([
+                    ("picking_id", "in", linked_pickings)])):
+            raise ValidationError(_("Dokumen Return Odoo sudah digunakan oleh catatan retur lain."))
         for vals in vals_list:
             if vals.get("name", "Baru") == "Baru":
                 vals["name"] = self.env["ir.sequence"].next_by_code("km.material.return") or "Baru"
@@ -231,6 +277,13 @@ class MaterialReturn(models.Model):
                 raise ValidationError(_("Jumlah retur melebihi jumlah bahan yang dapat dikembalikan."))
 
     def write(self, vals):
+        if vals.get("picking_id"):
+            used = self.search([
+                ("picking_id", "=", vals["picking_id"]),
+                ("id", "not in", self.ids),
+            ], limit=1)
+            if used or len(self) > 1:
+                raise ValidationError(_("Dokumen Return Odoo sudah digunakan oleh catatan retur lain."))
         if any(r.state == "done" for r in self) and set(vals) & {
             "inspection_id", "picking_id", "return_type", "product_id", "returned_qty", "reason"
         }:
