@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+  <record id="finance_read_po" model="ir.rule">
+    <field name="name">KM Finance: cakupan po</field>
+    <field name="model_id" ref="purchase.model_purchase_order" />
+    <field name="domain_force">[('picking_type_id.code', '=', 'incoming'), ('picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_readonly_po" model="ir.rule">
+    <field name="name">KM Finance: tanpa mutasi po</field>
+    <field name="model_id" ref="purchase.model_purchase_order" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="False" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+  <record id="finance_read_po_line" model="ir.rule">
+    <field name="name">KM Finance: cakupan po_line</field>
+    <field name="model_id" ref="purchase.model_purchase_order_line" />
+    <field name="domain_force">[('order_id.picking_type_id.code', '=', 'incoming'), ('order_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_readonly_po_line" model="ir.rule">
+    <field name="name">KM Finance: tanpa mutasi po_line</field>
+    <field name="model_id" ref="purchase.model_purchase_order_line" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="False" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+  <record id="finance_read_receipt" model="ir.rule">
+    <field name="name">KM Finance: cakupan receipt</field>
+    <field name="model_id" ref="stock.model_stock_picking" />
+    <field name="domain_force">[('picking_type_id.code', '=', 'incoming'), ('picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids), ('purchase_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_readonly_receipt" model="ir.rule">
+    <field name="name">KM Finance: tanpa mutasi receipt</field>
+    <field name="model_id" ref="stock.model_stock_picking" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="False" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+  <record id="finance_read_move" model="ir.rule">
+    <field name="name">KM Finance: cakupan move</field>
+    <field name="model_id" ref="stock.model_stock_move" />
+    <field name="domain_force">[('picking_id.picking_type_id.code', '=', 'incoming'), ('picking_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids), ('picking_id.purchase_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids), ('purchase_line_id.order_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_readonly_move" model="ir.rule">
+    <field name="name">KM Finance: tanpa mutasi move</field>
+    <field name="model_id" ref="stock.model_stock_move" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="False" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+  <record id="finance_read_move_line" model="ir.rule">
+    <field name="name">KM Finance: cakupan move_line</field>
+    <field name="model_id" ref="stock.model_stock_move_line" />
+    <field name="domain_force">[('move_id.picking_id.picking_type_id.code', '=', 'incoming'), ('move_id.picking_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids), ('move_id.picking_id.purchase_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids), ('move_id.purchase_line_id.order_id.picking_type_id.warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_readonly_move_line" model="ir.rule">
+    <field name="name">KM Finance: tanpa mutasi move_line</field>
+    <field name="model_id" ref="stock.model_stock_move_line" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="False" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+  <record id="finance_read_warehouse" model="ir.rule">
+    <field name="name">KM Finance: gerai pada gudang</field>
+    <field name="model_id" ref="stock.model_stock_warehouse" />
+    <field name="domain_force">[('id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_read_location" model="ir.rule">
+    <field name="name">KM Finance: lokasi internal gerai</field>
+    <field name="model_id" ref="stock.model_stock_location" />
+    <field name="domain_force">['|', ('usage', '!=', 'internal'), ('warehouse_id', 'in', user.km_branch_ids.stock_warehouse_id.ids)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="False" />
+    <field name="perm_create" eval="False" />
+    <field name="perm_unlink" eval="False" />
+  </record>
+  <record id="finance_no_quant" model="ir.rule">
+    <field name="name">KM Finance: tanpa akses saldo stok</field>
+    <field name="model_id" ref="stock.model_stock_quant" />
+    <field name="domain_force">[('id', '=', False)] if user.has_group('kisah_manis.group_finance') else []</field>
+    <field name="perm_read" eval="True" />
+    <field name="perm_write" eval="True" />
+    <field name="perm_create" eval="True" />
+    <field name="perm_unlink" eval="True" />
+  </record>
+</odoo>

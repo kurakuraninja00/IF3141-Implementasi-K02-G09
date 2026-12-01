@@ -18,5 +18,7 @@
         "data/shared_master.xml",
         "data/native_inventory.xml",
         "data/native_links.xml",
+        "security/finance_rules.xml",
+        "views/finance_views.xml",
     ],
 }

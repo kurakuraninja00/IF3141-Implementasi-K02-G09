@@ -6,7 +6,7 @@ from .master import DIVISIONS
 
 ROLES = [("operations", "Operasional Bar dan Kitchen"), ("head", "Head Divisi"),
          ("keeper", "Stock Keeper"), ("purchasing", "Purchasing"),
-         ("manager", "Manajemen (Store Manager)"), ("system", "Pengelola Sistem")]
+         ("manager", "Manajemen (Store Manager)"), ("finance", "Finance"), ("system", "Pengelola Sistem")]
 MASTER_MODELS = ["km.branch", "km.location", "km.ingredient", "km.menu", "km.recipe.line",
                  "km.supplier", "km.supply.line", "km.opening"]
 
@@ -23,6 +23,10 @@ class Users(models.Model):
     km_branch_ids = fields.Many2many("km.branch", string="Cakupan Gerai", copy=False)
     km_division = fields.Selection(DIVISIONS, string="Divisi Kisah Manis")
     km_policy = fields.Text(string="Ketentuan Manajemen", readonly=True)
+
+    @api.model
+    def _get_invalidation_fields(self):
+        return super()._get_invalidation_fields() | {"km_branch_ids", "km_division"}
 
     def write(self, vals):
         if not self.env.su and {"km_managed", "km_branch_ids", "km_division", "km_policy"} & vals.keys():

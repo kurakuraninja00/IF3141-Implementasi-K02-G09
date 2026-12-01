@@ -9,34 +9,27 @@ Add-on `kisah_manis` menyediakan data acuan fiktif untuk Potongan A dan rujukan 
 ### Pasang dan jalankan
 
 1. Jalankan Docker Desktop atau Docker Engine. Salin `.env.example` ke `.env` jika belum ada. Isi `POSTGRES_USER` dan `POSTGRES_PASSWORD` untuk PostgreSQL lokal. Jika volume sudah ada, gunakan kredensial volume tersebut.
-2. Mulai PostgreSQL dan pasang add-on pada database kosong. Nama `km_m5_foundation_demo` memisahkan database latihan dari database utama.
+2. Jalankan perintah PowerShell berikut untuk memasang data bersama dan akun latihan pada database terpisah. Masukkan kata sandi demo minimal 12 karakter saat diminta. Pengulangan menjaga akun, cakupan, dan kata sandi yang sudah tersimpan.
+
+   ```powershell
+   .\scripts\setup_km_demo.ps1 -Database km_m5_native_demo
+   ```
+
+   Untuk memasang data bersama tanpa akun latihan pada database kosong, gunakan `-i`. Untuk database yang sudah memasang Kisah Manis, gunakan `-u`.
 
    ```powershell
    docker compose up -d db
-   docker compose run --rm -T web odoo -d km_m5_foundation_demo -i kisah_manis --stop-after-init --without-demo=all --no-http
+   docker compose run --rm -T web odoo -d km_m5_native_clean -i kisah_manis --stop-after-init --without-demo=all --no-http
+   docker compose run --rm -T web odoo -d km_m5_native_demo -u kisah_manis --stop-after-init --without-demo=all --no-http
    ```
 
-   Rujukan bersama tersedia setelah langkah ini. Untuk memperbarui database latihan yang sudah memasang add-on, gunakan `-u kisah_manis` pada perintah yang sama.
-
-3. Muat akun dan data latihan lewat Odoo shell. Tentukan sendiri kata sandi demo minimal 12 karakter. Semua akun demo di bawah memakai kata sandi tersebut pada proyek lokal ini. Pemuat mempertahankan data dan kata sandi bila fixture sudah dimuat.
+3. Jalankan Odoo demo dan buka [Login](http://127.0.0.1:8070/web/login?db=km_m5_native_demo), lalu pilih **Kisah Manis**.
 
    ```powershell
-   $secure = Read-Host 'Kata sandi akun demo lokal' -AsSecureString
-   $plain = [System.Net.NetworkCredential]::new('', $secure).Password
-   $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($plain))
-   $source = Get-Content -Raw -Encoding UTF8 scripts/load_km_demo.py
-   ("import base64`ndemo_password = base64.b64decode('$encoded').decode('utf-8')`n" + $source) |
-     docker compose run --rm -T web odoo shell -d km_m5_foundation_demo --no-http
-   Remove-Variable secure, plain, encoded, source
+   docker compose run -d --name kisah-manis-m5-native -p 127.0.0.1:8070:8069 web odoo -d km_m5_native_demo '--db-filter=^km_m5_native_demo$' --no-database-list --without-demo=all
    ```
 
-4. Jalankan Odoo demo pada port lokal dan buka [Login](http://127.0.0.1:8070/web/login?db=km_m5_foundation_demo), lalu pilih aplikasi **Kisah Manis**.
-
-   ```powershell
-   docker compose run -d --name kisah-manis-m5-foundation -p 127.0.0.1:8070:8069 web odoo -d km_m5_foundation_demo '--db-filter=^km_m5_foundation_demo$' --no-database-list --without-demo=all
-   ```
-
-   Jika port 8070 terpakai, ganti port di kiri pemetaan dan pada URL. Pada sesi berikutnya gunakan `docker start kisah-manis-m5-foundation`. Hentikan demo dengan `docker stop kisah-manis-m5-foundation`.
+   Jika port 8070 terpakai, ganti port di kiri pemetaan dan pada URL. Gunakan `docker start kisah-manis-m5-native` pada sesi berikutnya dan `docker stop kisah-manis-m5-native` saat selesai.
 
 | Login demo | Peran dan cakupan |
 | --- | --- |
@@ -47,23 +40,24 @@ Add-on `kisah_manis` menyediakan data acuan fiktif untuk Potongan A dan rujukan 
 | `km_purchasing` | Purchasing Sunda |
 | `km_manager` | Store Manager Sunda dan Dago |
 | `km_system` | Pengelola Sistem Sunda dan Dago |
+| `km_finance` | Finance Sunda. Baca pesanan dan penerimaan terkait melalui menu **Finance**. |
 
-Pemetaan grup Finance pada pembelian dan penerimaan masih menunggu tim.
+Pengelola Sistem menetapkan peran dan cakupan. Finance melihat pesanan berdasarkan gudang pada **Deliver To** serta penerimaan yang terkait pada gerainya. Head Divisi tetap peran teknis dalam Operasional dengan otorisasi terpisah untuk validasi bahan. Pembuatan dan pemrosesan transaksi native memakai peran Purchase dan Inventory Odoo yang ditetapkan tim.
 
 ### Rujukan XML lintas potongan
 
-Semua ID pada tabel memiliki awalan `kisah_manis.` dan dimuat dari [data/shared_master.xml](custom_addons/kisah_manis/data/shared_master.xml), termasuk pada pemasangan dengan `--without-demo=all`. Tambahkan `kisah_manis` ke `depends` di manifest add-on yang memakai rujukan ini. Pada field yang menunjuk ke model yang sesuai, gunakan XML ID seperti `ref="kisah_manis.ingredient_coffee"`.
+Gunakan awalan `kisah_manis.` untuk ID lokal pada tabel. `data/shared_master.xml`, `data/native_inventory.xml` dan `data/native_links.xml` dimuat saat pemasangan dengan `--without-demo=all`. Dependensi `purchase_stock` menyediakan Purchase dan Inventory. Tambahkan `kisah_manis` ke `depends` pada manifest add-on yang memakai rujukan ini.
 
-| Gerai (`km.branch`) | Gudang, Bar, Kitchen (`km.location`) |
-| --- | --- |
-| `branch_sunda` | `warehouse_sunda`, `bar_sunda`, `kitchen_sunda` |
-| `branch_dago` | `warehouse_dago`, `bar_dago`, `kitchen_dago` |
+| Gerai (`km.branch`) | Gudang, Bar, Kitchen (`km.location`) | `stock.warehouse` | Gudang, Bar, Kitchen (`stock.location`) |
+| --- | --- | --- | --- |
+| `branch_sunda` | `warehouse_sunda`, `bar_sunda`, `kitchen_sunda` | `stock.warehouse0` | `stock.stock_location_stock`, `stock_location_bar_sunda`, `stock_location_kitchen_sunda` |
+| `branch_dago` | `warehouse_dago`, `bar_dago`, `kitchen_dago` | `stock_warehouse_dago` | `stock_location_dago`, `stock_location_bar_dago`, `stock_location_kitchen_dago` |
 
 | Acuan bahan (`km.ingredient`) | Gerai / divisi | Satuan terima → pakai | Pemasok dan pasangan |
 | --- | --- | --- | --- |
 | Biji Kopi Arabika · `ingredient_coffee` | Sunda / Bar | kg → g | `supplier_kopi` / `supply_kopi` (3 hari) |
 | Gula Aren Bubuk · `ingredient_sugar` | Sunda / Bar | kg → g | Draf untuk peninjauan |
-| Susu UHT · `ingredient_milk_sunda` | Sunda / Bar | L → mL | `supplier_kopi` / `supply_milk_sunda` (2 hari) |
+| Susu UHT · `ingredient_milk_sunda` | Sunda / Bar | L → mL | `supplier_kopi` / `supply_milk_sunda` (2 hari), `supplier_dairy_farm` / `supply_dairy_milk` |
 | Sirup Vanila · `ingredient_vanilla_sunda` | Sunda / Bar | L → mL | `supplier_kopi` / `supply_vanilla_sunda` (3 hari) |
 | Tepung Terigu · `ingredient_flour_sunda` | Sunda / Kitchen | kg → g | `supplier_baking_sunda` / `supply_flour_sunda` (2 hari) |
 | Mentega Tawar · `ingredient_butter_sunda` | Sunda / Kitchen | kg → g | `supplier_baking_sunda` / `supply_butter_sunda` (3 hari) |
@@ -72,19 +66,26 @@ Semua ID pada tabel memiliki awalan `kisah_manis.` dan dimuat dari [data/shared_
 | Bubuk Kakao · `ingredient_cocoa_dago` | Dago / Kitchen | kg → g | `supplier_kitchen_dago` / `supply_cocoa_dago` (3 hari) |
 | Beras Putih · `ingredient_rice_dago` | Dago / Kitchen | kg → g | `supplier_kitchen_dago` / `supply_rice_dago` (2 hari) |
 
-`supplier_*` merujuk ke `km.supplier`, `supply_*` ke `km.supply.line`. Takaran mL tersedia sebagai `kisah_manis.uom_millilitre` pada kategori Volume Odoo. Delapan bahan yang memiliki pemasok sudah tervalidasi sebagai bagian dari pemasangan data fiktif.
+`supplier_*` merujuk ke `km.supplier` dan `supply_*` ke `km.supply.line`. Lima kontak native memakai ID `partner_kopi`, `partner_baking_sunda`, `partner_beverage_dago`, `partner_kitchen_dago`, dan `partner_dairy_farm`. Relasi Purchase tersedia melalui `supplierinfo_id` dan ID `seller_kopi`, `seller_milk_sunda`, `seller_vanilla_sunda`, `seller_flour_sunda`, `seller_butter_sunda`, `seller_tea_dago`, `seller_cocoa_dago`, `seller_rice_dago`, dan `seller_dairy_milk`. Harga pemasok fiktif. Delapan bahan sudah tervalidasi sebagai bagian dari data awal.
 
-Gunakan gerai, lokasi, dan bahan tervalidasi untuk rujukan FR-08/09 serta FR-10/11. FR-05/06 juga dapat merujuk pasangan pemasok dan bahan. Model `km.*` merupakan data acuan proyek. Pemetaan ke produk, lokasi stok, pembelian, dan catatan transaksi Odoo mengikuti kontrak integrasi tim. Masing-masing potongan memuat contoh dokumen atau transaksi hulu di XML miliknya sendiri.
+ID produk native meliputi `product_coffee`, `product_sugar`, `product_milk_sunda`, `product_vanilla_sunda`, `product_flour_sunda`, `product_butter_sunda`, `product_tea_dago`, `product_cocoa_dago`, dan `product_rice_dago`. Kopi kedua gerai memakai satu produk dengan saldo per lokasi. Sunda memakai gudang standar Odoo. Gudang Dago memakai lokasi internal yang dibentuk oleh gudang `KMDG`.
 
-[Data demo](custom_addons/kisah_manis/demo/demo.xml) menambahkan akun, resep Kopi Hitam Arabika 18 g per porsi (`menu_kopi`, `recipe_kopi`), dan dua draf stok awal (`opening_warehouse`, `opening_bar`). Referensi gerai, lokasi, bahan, dan pemasok tetap berasal dari data bersama. Pemuat demo memvalidasi kembali acuan kopi setelah memasang resep latihan. Draf tidak mengisi saldo atau riwayat. CatatanStokBersama masih menunggu kontrak Potongan B. Gunakan XML, bukan dump database, untuk membagikan data tim.
+Untuk FR-05/06 dan FR-08/09 gunakan `stock_warehouse_id`, `stock_location_id`, `product_id`, `partner_id`, dan `supplierinfo_id` untuk transaksi native. FR-10/11 dapat merujuk acuan `km.*` dan produk/lokasi yang sama. Pemuatan relasi mempertahankan pemetaan yang sudah terisi. Jika database memiliki pemetaan manual, tinjau kesesuaian produk, satuan, pemasok, dan gudang sebelum upgrade.
+
+### Fixture MS4 dan saldo Inventory
+
+- Pemuat demo menambahkan resep Kopi Hitam Arabika 18 g per porsi (`menu_kopi`, `recipe_kopi`) dan dua draf stok awal (`opening_warehouse`, `opening_bar`). Saldo bertambah saat **Catat Stok Awal di Inventory** berhasil untuk bahan tervalidasi dan lokasi terpetakan yang memenuhi syarat. Mutasi Inventory terlacak lewat `stock_move_id`. Saldo berasal dari `stock.quant` dan riwayat dari `stock.move`.
+- Fixture susu menggunakan `ingredient_milk_sunda`, `product_milk_sunda`, dan `partner_dairy_farm`. Satu kemasan 1 L dihitung sebagai 1 satuan pada Purchase dan Inventory dan 1.000 `uom_millilitre` untuk pemakaian. Skenario Gudang Sunda mencatat stok pembuka 20, mengonfirmasi P00001 sebanyak 10, memvalidasi penerimaan hingga saldo 30, lalu mengembalikan 2 hingga saldo 28.
+- Uji pengadaan memakai Gula Uji dengan rute Buy, lead time 3 hari, trigger Manual, stok 3, minimum 5, dan maksimum 20. Odoo mengusulkan 17. Pembelian 10 menghasilkan RFQ, prakiraan 13 dan sisa usulan 0. Pesanan susu berjalan di fixture terpisah. Odoo native menyimpan minimum 30 dan maksimum 20 serta menghitung usulan dari angka yang lebih besar. Aturan validasi parameter FR-05 perlu diuji pada add-on pemiliknya.
+- Add-on FR-05, FR-07, dan layanan `CatatanStokBersama` belum tersedia di branch yang ditinjau. Setelah tersedia, gunakan ID di atas untuk menguji usulan FR-05 dan pemeriksaan selisih FR-07. Layanan bersama perlu membaca saldo dan riwayat Inventory dari `stock.quant` dan `stock.move`.
 
 ### Jalankan uji Potongan A
 
 ```powershell
-docker compose run --rm -T web odoo -d km_m5_foundation_test -i kisah_manis --test-enable --test-tags /kisah_manis --stop-after-init --without-demo=all --no-http
+docker compose run --rm -T web odoo -d km_m5_native_test -i kisah_manis --test-enable --test-tags /kisah_manis --stop-after-init --without-demo=all --no-http
 ```
 
-Gunakan database uji terpisah. Pada pengulangan di database yang sama, gunakan `-u kisah_manis`. Suite memeriksa ID XML data bersama dan regresi A-05 → A-02 ketika izin Ubah Operasional dicabut.
+Gunakan database uji terpisah. Untuk menguji upgrade, pasang revisi lama pada database uji lalu jalankan perintah dengan `-u kisah_manis` dari revisi baru. Suite memeriksa rujukan native, akses Finance, saldo Inventory, skenario pengadaan, serta regresi A-05 → A-02 ketika izin Ubah Operasional dicabut.
 
 ## Prasyarat
 
