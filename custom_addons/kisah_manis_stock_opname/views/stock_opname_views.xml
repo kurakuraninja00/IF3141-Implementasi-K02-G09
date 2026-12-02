@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <tree string="Selisih Persediaan">
                 <field name="periode"/>
-                <field name="gerai"/>
+                <field name="branch_id"/>
                 <field name="name" string="Nomor SO"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'rekap_selesai'"
@@ -63,7 +63,7 @@
                     <group>
                         <group>
                             <field name="periode" readonly="terkunci"/>
-                            <field name="gerai" readonly="terkunci"/>
+                            <field name="branch_id" readonly="terkunci"/>
                         </group>
                         <group>
                             <field name="tanggal_rekap" readonly="terkunci"/>
@@ -159,12 +159,12 @@
             <search string="Cari Stock Opname">
                 <field name="name"/>
                 <field name="periode"/>
-                <field name="gerai"/>
+                <field name="branch_id"/>
                 <filter name="filter_rekap_selesai" string="Rekap Selesai" domain="[('state', '=', 'rekap_selesai')]"/>
                 <filter name="filter_selesai" string="Selesai (Diarsipkan)" domain="[('state', '=', 'selesai')]"/>
                 <group expand="0" string="Group By">
                     <filter name="group_periode" string="Periode" context="{'group_by': 'periode'}"/>
-                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'gerai'}"/>
+                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'branch_id'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>
             </search>

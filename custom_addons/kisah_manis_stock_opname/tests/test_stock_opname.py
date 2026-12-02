@@ -26,6 +26,9 @@ class TestStockOpname(TransactionCase):
             "groups_id": [(6, 0, [group_sk.id])],
         })
 
+        cls.branch_sunda = cls.env.ref("kisah_manis.branch_sunda")
+        cls.branch_dago = cls.env.ref("kisah_manis.branch_dago")
+
         # Master Data
         cls.location_gudang = cls.env.ref("kisah_manis_stock_opname.location_gudang_stok", raise_if_not_found=False)
         if not cls.location_gudang:
@@ -60,7 +63,7 @@ class TestStockOpname(TransactionCase):
         so = self.env["kisah.stock.opname"].create({
             "name": "SO/TEST/01",
             "periode": "2026-11",
-            "gerai": "Kisah Manis Test",
+            "branch_id": self.branch_sunda.id,
             "state": "rekap_selesai",
             "line_ids": [(0, 0, {
                 "product_id": self.product_gula.id,
@@ -82,7 +85,7 @@ class TestStockOpname(TransactionCase):
         so = self.env["kisah.stock.opname"].create({
             "name": "SO/TEST/02",
             "periode": "2026-11",
-            "gerai": "Kisah Manis Test",
+            "branch_id": self.branch_sunda.id,
             "state": "rekap_selesai",
             "line_ids": [(0, 0, {
                 "product_id": self.product_gula.id,
@@ -123,7 +126,7 @@ class TestStockOpname(TransactionCase):
         so = self.env["kisah.stock.opname"].create({
             "name": "SO/TEST/03",
             "periode": "2026-11",
-            "gerai": "Kisah Manis Test",
+            "branch_id": self.branch_sunda.id,
             "state": "rekap_selesai",
             "line_ids": [(0, 0, {
                 "product_id": self.product_gula.id,
@@ -159,14 +162,14 @@ class TestStockOpname(TransactionCase):
 
         # Penguncian: write dilarang
         with self.assertRaises(UserError):
-            so.write({"gerai": "Gerai Lain"})
+            so.write({"branch_id": self.branch_dago.id})
 
     def test_04_record_rule_isolasi_tugas(self):
         """Uji Record Rule: User SK2 tidak bisa melihat tugas milik SK1."""
         so = self.env["kisah.stock.opname"].create({
             "name": "SO/TEST/04",
             "periode": "2026-11",
-            "gerai": "Kisah Manis Test",
+            "branch_id": self.branch_sunda.id,
             "state": "rekap_selesai",
             "line_ids": [(0, 0, {
                 "product_id": self.product_gula.id,
@@ -188,4 +191,17 @@ class TestStockOpname(TransactionCase):
         # SK2 tidak bisa mengakses
         with self.assertRaises(AccessError):
             tugas_sk1.with_user(self.user_sk2).read(["name"])
+
+    def test_05_dafa_group_mapping(self):
+        """Uji pemetaan grup kisah_manis ke grup kisah_manis_stock_opname."""
+        pairs = [
+            ("kisah_manis.group_keeper", "kisah_manis_stock_opname.group_stock_keeper"),
+            ("kisah_manis.group_operations", "kisah_manis_stock_opname.group_staf_operasional"),
+            ("kisah_manis.group_head", "kisah_manis_stock_opname.group_head_divisi"),
+            ("kisah_manis.group_manager", "kisah_manis_stock_opname.group_pembaca"),
+        ]
+        for km_xmlid, so_xmlid in pairs:
+            km_group = self.env.ref(km_xmlid)
+            so_group = self.env.ref(so_xmlid)
+            self.assertIn(so_group, km_group.trans_implied_ids)
 

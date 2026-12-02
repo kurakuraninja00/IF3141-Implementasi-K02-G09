@@ -8,7 +8,7 @@
     <record id="demo_so_dipatiukur" model="kisah.stock.opname">
         <field name="name">SO/2026-11/001</field>
         <field name="periode">2026-11</field>
-        <field name="gerai">Kisah Manis - Gerai Dipatiukur</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
         <field name="tanggal_rekap">2026-11-10</field>
         <field name="head_divisi_id" ref="base.user_admin"/>
         <field name="state">rekap_selesai</field>
@@ -81,7 +81,7 @@
     <record id="demo_so_dago" model="kisah.stock.opname">
         <field name="name">SO/2026-11/002</field>
         <field name="periode">2026-11</field>
-        <field name="gerai">Kisah Manis - Gerai Dago</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
         <field name="tanggal_rekap">2026-11-11</field>
         <field name="head_divisi_id" ref="base.user_admin"/>
         <field name="state">rekap_selesai</field>
@@ -187,7 +187,7 @@
         <field name="state">draf</field>
         <field name="diusulkan_oleh" ref="base.user_admin"/>
         <field name="tanggal_usulan">2026-11-11 08:30:00</field>
-        <field name="alasan_koreksi">Penyesuaian selisih fisik bahan baku gerai Dipatiukur periode November 2026.</field>
+        <field name="alasan_koreksi">Penyesuaian selisih fisik bahan baku gerai Sunda periode November 2026.</field>
     </record>
 
     <record id="line_usulan_nov_gula" model="kisah.penyesuaian.stok.line">
@@ -245,7 +245,7 @@
     <record id="demo_so_dago_okt" model="kisah.stock.opname">
         <field name="name">SO/2026-10/001</field>
         <field name="periode">2026-10</field>
-        <field name="gerai">Kisah Manis - Gerai Dago</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
         <field name="tanggal_rekap">2026-10-31</field>
         <field name="head_divisi_id" ref="base.user_admin"/>
         <field name="disetujui_oleh" ref="base.user_admin"/>
@@ -287,7 +287,7 @@
     <record id="demo_so_dipatiukur_sep" model="kisah.stock.opname">
         <field name="name">SO/2026-09/001</field>
         <field name="periode">2026-09</field>
-        <field name="gerai">Kisah Manis - Gerai Dipatiukur</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
         <field name="tanggal_rekap">2026-09-30</field>
         <field name="head_divisi_id" ref="base.user_admin"/>
         <field name="disetujui_oleh" ref="base.user_admin"/>
@@ -302,7 +302,7 @@
         <field name="name">ARS/2026-09/SO-2026-09-001</field>
         <field name="stock_opname_id" ref="demo_so_dipatiukur_sep"/>
         <field name="periode">2026-09</field>
-        <field name="gerai">Kisah Manis - Gerai Dipatiukur</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
         <field name="tanggal_arsip">2026-09-30 18:00:00</field>
         <field name="diarsipkan_oleh" ref="base.user_admin"/>
         <field name="jumlah_selisih">3</field>
@@ -310,7 +310,7 @@
         <field name="ringkasan"><![CDATA[
             <div>
                 <h4>Laporan Stock Opname Periode September 2026</h4>
-                <p>Gerai: <b>Kisah Manis - Gerai Dipatiukur</b></p>
+                <p>Gerai: <b>Kisah Manis Sunda</b></p>
                 <p>Total 3 item selisih telah diselesaikan. 2 item disetujui penyesuaian stoknya dan saldo persediaan telah disahkan oleh Head Divisi.</p>
             </div>
         ]]></field>
@@ -326,7 +326,7 @@
         <field name="name">ARS/2026-10/SO-2026-10-001</field>
         <field name="stock_opname_id" ref="demo_so_dago_okt"/>
         <field name="periode">2026-10</field>
-        <field name="gerai">Kisah Manis - Gerai Dago</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
         <field name="tanggal_arsip">2026-10-31 18:30:00</field>
         <field name="diarsipkan_oleh" ref="base.user_admin"/>
         <field name="jumlah_selisih">2</field>
@@ -334,7 +334,7 @@
         <field name="ringkasan"><![CDATA[
             <div>
                 <h4>Laporan Stock Opname Periode Oktober 2026</h4>
-                <p>Gerai: <b>Kisah Manis - Gerai Dago</b></p>
+                <p>Gerai: <b>Kisah Manis Dago</b></p>
                 <p>Stock opname telah dikunci secara permanen. Seluruh penyesuaian stok telah diterapkan pada modul Inventory.</p>
             </div>
         ]]></field>

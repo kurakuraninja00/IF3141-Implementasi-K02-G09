@@ -65,7 +65,7 @@
                 <group>
                     <group string="Data Stock Opname">
                         <field name="periode" readonly="1"/>
-                        <field name="gerai" readonly="1"/>
+                        <field name="branch_id" readonly="1"/>
                         <field name="jumlah_selisih" readonly="1"/>
                         <field name="jumlah_koreksi_disetujui" readonly="1"/>
                         <field name="semua_selesai" widget="boolean" readonly="1"/>

@@ -132,11 +132,7 @@ class KisahPenyesuaianStok(models.Model):
                             line.product_id.name,
                         ))
                     quant.with_context(inventory_mode=True).write({"inventory_quantity": hasil})
-                    try:
-                        quant.action_apply_inventory()
-                    except Exception:
-                        # Fallback jika quant belum punya wizard apply
-                        quant.write({"quantity": hasil})
+                    quant.action_apply_inventory()
                 else:
                     # Jika belum ada quant di lokasi tersebut
                     quant = self.env["stock.quant"].sudo().create({
@@ -144,10 +140,7 @@ class KisahPenyesuaianStok(models.Model):
                         "location_id": line.location_id.id,
                         "inventory_quantity": hasil,
                     })
-                    try:
-                        quant.action_apply_inventory()
-                    except Exception:
-                        quant.write({"quantity": hasil})
+                    quant.action_apply_inventory()
 
                 line.jumlah_disahkan = line.jumlah_penyesuaian
 

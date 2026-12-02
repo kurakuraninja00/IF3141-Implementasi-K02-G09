@@ -23,7 +23,7 @@
     <record id="demo_so_2026_11" model="kisah.stock.opname">
         <field name="name">SO/2026-11</field>
         <field name="periode">2026-11</field>
-        <field name="gerai">Kisah Manis</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
         <field name="tanggal_rekap">2026-11-10</field>
         <field name="head_divisi_id" ref="user_head_divisi"/>
         <field name="state">rekap_selesai</field>

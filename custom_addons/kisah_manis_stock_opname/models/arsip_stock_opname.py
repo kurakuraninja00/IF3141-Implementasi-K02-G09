@@ -14,7 +14,8 @@ class KisahArsipStockOpname(models.Model):
         readonly=True,
     )
     periode = fields.Char(string="Periode", readonly=True)
-    gerai = fields.Char(string="Gerai", readonly=True)
+    branch_id = fields.Many2one("km.branch", string="Gerai", readonly=True)
+    gerai = fields.Char(string="Nama Gerai", related="branch_id.name", store=True, readonly=True)
     tanggal_arsip = fields.Datetime(
         string="Tanggal Arsip",
         default=fields.Datetime.now,

@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <tree string="Arsip Stock Opname">
                 <field name="periode"/>
-                <field name="gerai"/>
+                <field name="branch_id"/>
                 <field name="name" string="Nomor Arsip"/>
                 <field name="jumlah_selisih" string="Total Selisih"/>
                 <field name="jumlah_koreksi_disetujui" string="Koreksi Disetujui"/>
@@ -33,7 +33,7 @@
                     <group>
                         <group string="Informasi Umum">
                             <field name="periode"/>
-                            <field name="gerai"/>
+                            <field name="branch_id"/>
                             <field name="stock_opname_id"/>
                         </group>
                         <group string="Ringkasan &amp; Pelaku">
@@ -117,10 +117,10 @@
             <search string="Cari Arsip">
                 <field name="name"/>
                 <field name="periode"/>
-                <field name="gerai"/>
+                <field name="branch_id"/>
                 <group expand="0" string="Group By">
                     <filter name="group_periode" string="Periode" context="{'group_by': 'periode'}"/>
-                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'gerai'}"/>
+                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'branch_id'}"/>
                 </group>
             </search>
         </field>

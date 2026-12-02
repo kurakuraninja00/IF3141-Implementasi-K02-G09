@@ -12,6 +12,7 @@ class KisahWizardSetujuiArsip(models.TransientModel):
         required=True,
     )
     periode = fields.Char(related="stock_opname_id.periode", readonly=True)
+    branch_id = fields.Many2one(related="stock_opname_id.branch_id", string="Gerai", readonly=True)
     gerai = fields.Char(related="stock_opname_id.gerai", readonly=True)
     jumlah_selisih = fields.Integer(string="Selisih", compute="_compute_stats")
     jumlah_koreksi_disetujui = fields.Integer(string="Koreksi Disetujui", compute="_compute_stats")
@@ -76,7 +77,7 @@ class KisahWizardSetujuiArsip(models.TransientModel):
         ringkasan_html = f"""
             <table class="table table-bordered">
                 <tr><th>Periode</th><td>{so.periode}</td></tr>
-                <tr><th>Gerai</th><td>{so.gerai}</td></tr>
+                <tr><th>Gerai</th><td>{so.branch_id.name}</td></tr>
                 <tr><th>Total Selisih</th><td>{self.jumlah_selisih}</td></tr>
                 <tr><th>Koreksi Disetujui</th><td>{self.jumlah_koreksi_disetujui}</td></tr>
                 <tr><th>Catatan</th><td>{self.catatan_persetujuan or '-'}</td></tr>
@@ -86,7 +87,7 @@ class KisahWizardSetujuiArsip(models.TransientModel):
             "name": f"ARS/{so.periode}/{so.name}",
             "stock_opname_id": so.id,
             "periode": so.periode,
-            "gerai": so.gerai,
+            "branch_id": so.branch_id.id,
             "diarsipkan_oleh": self.env.uid,
             "jumlah_selisih": self.jumlah_selisih,
             "jumlah_koreksi_disetujui": self.jumlah_koreksi_disetujui,

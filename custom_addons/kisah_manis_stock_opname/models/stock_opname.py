@@ -21,11 +21,19 @@ class KisahStockOpname(models.Model):
         tracking=True,
         help="Format YYYY-MM, contoh: 2026-11",
     )
-    gerai = fields.Char(
+    branch_id = fields.Many2one(
+        "km.branch",
         string="Gerai",
         required=True,
-        default="Kisah Manis",
+        default=lambda self: self.env.ref("kisah_manis.branch_sunda", raise_if_not_found=False),
+        ondelete="restrict",
         tracking=True,
+    )
+    gerai = fields.Char(
+        string="Nama Gerai",
+        related="branch_id.name",
+        store=True,
+        readonly=True,
     )
     tanggal_rekap = fields.Date(
         string="Tanggal Rekap Selesai",

@@ -5,9 +5,9 @@
     "license": "LGPL-3",
     "author": "IF3141 Kelompok Tubes",
     "category": "Inventory/Inventory",
-    "depends": ["base", "mail", "stock"],
+    "depends": ["base", "mail", "stock", "kisah_manis"],
     "application": True,
-    # Urutan data: Security -> Wizards -> Views -> Menus -> Data
+    # Urutan data: Security -> Wizards -> Views -> Menus
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
@@ -18,12 +18,12 @@
         "views/arsip_stock_opname_views.xml",
         "views/stock_opname_views.xml",
         "views/menus.xml",
-        "data/seed_data.xml",
-        "data/dummy_data.xml",
     ],
     # Data demo untuk pengujian langsung alur UC-10 & UC-11
     "demo": [
+        "data/seed_data.xml",
         "demo/demo_users.xml",
+        "data/dummy_data.xml",
         "demo/demo.xml",
     ],
 }

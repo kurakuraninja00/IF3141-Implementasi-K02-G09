@@ -33,6 +33,20 @@
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 
+    <!-- Kaitkan grup Kisah Manis (Potongan A) ke grup modul Stock Opname -->
+    <record id="kisah_manis.group_keeper" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_stock_keeper'))]"/>
+    </record>
+    <record id="kisah_manis.group_operations" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_staf_operasional'))]"/>
+    </record>
+    <record id="kisah_manis.group_head" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_head_divisi'))]"/>
+    </record>
+    <record id="kisah_manis.group_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_pembaca'))]"/>
+    </record>
+
     <!-- Record Rules -->
     <!-- Aturan Pemeriksaan Ulang: Stock Keeper & Staf hanya melihat tugas miliknya -->
     <record id="rule_hasil_cek_ulang_personal" model="ir.rule">

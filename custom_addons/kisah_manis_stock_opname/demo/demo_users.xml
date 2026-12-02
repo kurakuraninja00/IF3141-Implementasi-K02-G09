@@ -4,28 +4,24 @@
     <record id="user_head_divisi" model="res.users">
         <field name="name">Pak Hendra (Head Divisi)</field>
         <field name="login">head@kisahmanis.com</field>
-        <field name="password">head123</field>
         <field name="groups_id" eval="[(4, ref('group_head_divisi'))]"/>
     </record>
 
     <record id="user_stock_keeper" model="res.users">
         <field name="name">Mas Agus (Stock Keeper)</field>
         <field name="login">keeper@kisahmanis.com</field>
-        <field name="password">keeper123</field>
         <field name="groups_id" eval="[(4, ref('group_stock_keeper'))]"/>
     </record>
 
     <record id="user_staf_operasional" model="res.users">
         <field name="name">Mbak Rina (Staf Operasional)</field>
         <field name="login">staf@kisahmanis.com</field>
-        <field name="password">staf123</field>
         <field name="groups_id" eval="[(4, ref('group_staf_operasional'))]"/>
     </record>
 
     <record id="user_manajemen" model="res.users">
         <field name="name">Bu Maya (Manajemen)</field>
         <field name="login">manajemen@kisahmanis.com</field>
-        <field name="password">manajemen123</field>
         <field name="groups_id" eval="[(4, ref('group_pembaca'))]"/>
     </record>
 </odoo>
