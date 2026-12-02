@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- L-10.4: Wizard Minta Pemeriksaan Ulang -->
+    <record id="view_kisah_wizard_minta_cek_ulang_form" model="ir.ui.view">
+        <field name="name">kisah.wizard.minta.cek.ulang.form</field>
+        <field name="model">kisah.wizard.minta.cek.ulang</field>
+        <field name="arch" type="xml">
+            <form string="Minta Pemeriksaan Ulang">
+                <p class="text-muted">
+                    Pilih selisih yang akan diperiksa ulang dan tentukan penanggung jawabnya.
+                </p>
+                <field name="line_ids">
+                    <tree editable="bottom">
+                        <field name="selected" widget="boolean_toggle"/>
+                        <field name="product_id" readonly="1"/>
+                        <field name="location_id" readonly="1"/>
+                        <field name="jenis_lokasi" readonly="1"/>
+                        <field name="penanggung_jawab_id" required="1"/>
+                    </tree>
+                </field>
+                <group>
+                    <field name="catatan_penugasan" placeholder="Catatan instruksi untuk pemeriksa..."/>
+                </group>
+                <footer>
+                    <button name="action_tugaskan" type="object" string="Tugaskan" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- L-11.3: Wizard Peninjauan Usulan Koreksi -->
+    <record id="view_kisah_wizard_tinjau_usulan_form" model="ir.ui.view">
+        <field name="name">kisah.wizard.tinjau.usulan.form</field>
+        <field name="model">kisah.wizard.tinjau.usulan</field>
+        <field name="arch" type="xml">
+            <form string="Tinjau Usulan Koreksi">
+                <group>
+                    <group string="Ringkasan Usulan">
+                        <field name="total_bahan" readonly="1"/>
+                        <field name="total_penyesuaian" readonly="1"/>
+                    </group>
+                    <group string="Keputusan Head Divisi">
+                        <field name="keputusan" widget="radio"/>
+                        <field name="catatan_peninjauan" placeholder="Wajib diisi jika perlu perbaikan..."/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_konfirmasi" type="object" string="Konfirmasi" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- L-11.4: Wizard Persetujuan dan Pengarsipan -->
+    <record id="view_kisah_wizard_setujui_arsip_form" model="ir.ui.view">
+        <field name="name">kisah.wizard.setujui.arsip.form</field>
+        <field name="model">kisah.wizard.setujui.arsip</field>
+        <field name="arch" type="xml">
+            <form string="Setujui &amp; Arsipkan Stock Opname">
+                <div class="alert alert-info" role="alert">
+                    Menyetujui hasil ini akan mengunci rekap secara permanen dan memindahkan data ke arsip resmi.
+                </div>
+                <group>
+                    <group string="Data Stock Opname">
+                        <field name="periode" readonly="1"/>
+                        <field name="branch_id" readonly="1"/>
+                        <field name="jumlah_selisih" readonly="1"/>
+                        <field name="jumlah_koreksi_disetujui" readonly="1"/>
+                        <field name="semua_selesai" widget="boolean" readonly="1"/>
+                    </group>
+                    <group string="Konfirmasi Persetujuan">
+                        <field name="catatan_persetujuan" placeholder="Catatan persetujuan resmi..."/>
+                        <field name="setuju_kunci" required="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_setujui_arsipkan" type="object" string="Setujui &amp; Arsipkan" class="btn-success"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
+

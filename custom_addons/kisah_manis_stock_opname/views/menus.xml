@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions -->
+    <!-- L-10.1: Selisih Persediaan -->
+    <record id="action_kisah_stock_opname_selisih" model="ir.actions.act_window">
+        <field name="name">Selisih Persediaan</field>
+        <field name="res_model">kisah.stock.opname</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_filter_rekap_selesai': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada rekap stock opname.
+            </p>
+        </field>
+    </record>
+
+    <!-- L-10.5: Tugas Pemeriksaan Ulang Saya -->
+    <record id="action_kisah_hasil_cek_ulang_saya" model="ir.actions.act_window">
+        <field name="name">Tugas Pemeriksaan Ulang Saya</field>
+        <field name="res_model">kisah.hasil.cek.ulang</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_filter_tugas_saya': 1, 'search_default_filter_belum_selesai': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tidak ada tugas pemeriksaan ulang yang aktif.
+            </p>
+        </field>
+    </record>
+
+    <!-- L-11.2: Koreksi Persediaan -->
+    <record id="action_kisah_penyesuaian_stok" model="ir.actions.act_window">
+        <field name="name">Koreksi Persediaan</field>
+        <field name="res_model">kisah.penyesuaian.stok</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada usulan koreksi persediaan.
+            </p>
+        </field>
+    </record>
+
+    <!-- L-11.5: Arsip Stock Opname -->
+    <record id="action_kisah_arsip_stock_opname" model="ir.actions.act_window">
+        <field name="name">Arsip Stock Opname</field>
+        <field name="res_model">kisah.arsip.stock.opname</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Belum ada arsip stock opname.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menus: Di bawah modul Inventory bawaan (stock.menu_stock_root) -->
+    <menuitem id="menu_kisah_stock_opname_root"
+              name="Stock Opname"
+              parent="stock.menu_stock_root"
+              sequence="25"/>
+
+    <menuitem id="menu_kisah_selisih_persediaan"
+              name="Selisih Persediaan"
+              parent="menu_kisah_stock_opname_root"
+              action="action_kisah_stock_opname_selisih"
+              sequence="10"/>
+
+    <menuitem id="menu_kisah_tugas_cek_ulang"
+              name="Tugas Pemeriksaan Ulang Saya"
+              parent="menu_kisah_stock_opname_root"
+              action="action_kisah_hasil_cek_ulang_saya"
+              sequence="20"/>
+
+    <menuitem id="menu_kisah_penyesuaian_koreksi"
+              name="Koreksi Persediaan"
+              parent="menu_kisah_stock_opname_root"
+              action="action_kisah_penyesuaian_stok"
+              sequence="30"/>
+
+    <menuitem id="menu_kisah_arsip_opname"
+              name="Arsip Stock Opname"
+              parent="menu_kisah_stock_opname_root"
+              action="action_kisah_arsip_stock_opname"
+              sequence="40"/>
+
+    <!-- Menu Mandiri Utama (Top-level App Icon) agar mudah ditemukan jika user langsung buka Odoo -->
+    <menuitem id="menu_kisah_main_root"
+              name="Stock Opname Kisah Manis"
+              sequence="15"/>
+
+    <menuitem id="menu_kisah_main_selisih"
+              name="Selisih Persediaan"
+              parent="menu_kisah_main_root"
+              action="action_kisah_stock_opname_selisih"
+              sequence="10"/>
+
+    <menuitem id="menu_kisah_main_cek_ulang"
+              name="Tugas Pemeriksaan Ulang Saya"
+              parent="menu_kisah_main_root"
+              action="action_kisah_hasil_cek_ulang_saya"
+              sequence="20"/>
+
+    <menuitem id="menu_kisah_main_koreksi"
+              name="Koreksi Persediaan"
+              parent="menu_kisah_main_root"
+              action="action_kisah_penyesuaian_stok"
+              sequence="30"/>
+
+    <menuitem id="menu_kisah_main_arsip"
+              name="Arsip Stock Opname"
+              parent="menu_kisah_main_root"
+              action="action_kisah_arsip_stock_opname"
+              sequence="40"/>
+</odoo>
+

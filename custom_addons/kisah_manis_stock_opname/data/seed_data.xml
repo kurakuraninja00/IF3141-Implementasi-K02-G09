@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Lokasi Persediaan Kisah Manis -->
+    <record id="location_gudang_stok" model="stock.location">
+        <field name="name">Gudang/Stok</field>
+        <field name="usage">internal</field>
+    </record>
+
+    <record id="location_bar_chiller" model="stock.location">
+        <field name="name">Bar/Chiller</field>
+        <field name="usage">internal</field>
+    </record>
+
+    <!-- Bahan Baku Produk -->
+    <record id="product_gula_pasir" model="product.product">
+        <field name="name">Gula pasir</field>
+        <field name="type">product</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_po_id" ref="uom.product_uom_kgm"/>
+    </record>
+
+    <record id="product_susu_uht" model="product.product">
+        <field name="name">Susu UHT</field>
+        <field name="type">product</field>
+        <field name="uom_id" ref="uom.product_uom_litre"/>
+        <field name="uom_po_id" ref="uom.product_uom_litre"/>
+    </record>
+
+    <record id="product_kopi_arabika" model="product.product">
+        <field name="name">Kopi arabika</field>
+        <field name="type">product</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="uom_po_id" ref="uom.product_uom_kgm"/>
+    </record>
+</odoo>
+
