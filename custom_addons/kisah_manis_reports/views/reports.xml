@@ -1,0 +1,44 @@
+<odoo>
+  <record id="report_form" model="ir.ui.view">
+    <field name="name">km.inventory.report.form</field>
+    <field name="model">km.inventory.report</field>
+    <field name="arch" type="xml">
+      <form string="Persediaan dan Pengadaan">
+        <header><button name="action_generate" type="object" string="Tampilkan / Perbarui" class="oe_highlight"/></header>
+        <sheet>
+          <group>
+            <group><field name="kind"/><field name="branch_ids" widget="many2many_tags" options="{'no_create': True}"/>
+              <field name="location_id" domain="[('branch_id','in',branch_ids)]" options="{'no_create': True}"/>
+              <field name="ingredient_id" domain="[('branch_id','in',branch_ids)]" options="{'no_create': True}"/>
+            </group>
+            <group>
+              <field name="supplier_id" invisible="kind != 'procurement'" domain="[('branch_id','in',branch_ids)]" options="{'no_create': True}"/>
+              <field name="date_from" invisible="kind == 'availability'" required="kind != 'availability'"/>
+              <field name="date_to" invisible="kind == 'availability'" required="kind != 'availability'"/>
+            </group>
+          </group>
+          <field name="generated" invisible="True"/>
+          <field name="result" nolabel="1" readonly="1"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="action_availability" model="ir.actions.act_window">
+    <field name="name">Ketersediaan Bahan Baku</field><field name="res_model">km.inventory.report</field>
+    <field name="view_mode">form</field><field name="context">{'default_kind': 'availability'}</field>
+  </record>
+  <record id="action_history" model="ir.actions.act_window">
+    <field name="name">Riwayat Transaksi</field><field name="res_model">km.inventory.report</field>
+    <field name="view_mode">form</field><field name="context">{'default_kind': 'history'}</field>
+  </record>
+  <record id="action_reports" model="ir.actions.act_window">
+    <field name="name">Laporan Persediaan dan Pengadaan</field><field name="res_model">km.inventory.report</field>
+    <field name="view_mode">form</field>
+  </record>
+  <menuitem id="menu_reports" name="Persediaan dan Laporan" parent="kisah_manis.menu_root" sequence="60"
+            groups="kisah_manis.group_operations,kisah_manis.group_keeper,kisah_manis.group_purchasing,kisah_manis.group_manager"/>
+  <menuitem id="menu_availability" name="Ketersediaan Bahan Baku" parent="menu_reports" action="action_availability" sequence="10"/>
+  <menuitem id="menu_history" name="Riwayat Transaksi" parent="menu_reports" action="action_history" sequence="20"/>
+  <menuitem id="menu_summary" name="Laporan Persediaan dan Pengadaan" parent="menu_reports" action="action_reports" sequence="30"
+            groups="kisah_manis.group_keeper,kisah_manis.group_purchasing,kisah_manis.group_manager"/>
+</odoo>

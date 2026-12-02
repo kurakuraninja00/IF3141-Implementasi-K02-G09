@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+report_operations,Reports operations,model_km_inventory_report,kisah_manis.group_operations,1,1,1,1
+report_keeper,Reports keeper,model_km_inventory_report,kisah_manis.group_keeper,1,1,1,1
+report_purchasing,Reports purchasing,model_km_inventory_report,kisah_manis.group_purchasing,1,1,1,1
+report_manager,Reports manager,model_km_inventory_report,kisah_manis.group_manager,1,1,1,1
