@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kategori Modul -->
+    <record id="module_category_kisah_stock_opname" model="ir.module.category">
+        <field name="name">Stock Opname Restoran</field>
+        <field name="description">Manajemen Selisih Persediaan, Koreksi, dan Arsip Stock Opname</field>
+        <field name="sequence">110</field>
+    </record>
+
+    <!-- Kelompok Pengguna (Groups) -->
+    <record id="group_pembaca" model="res.groups">
+        <field name="name">Manajemen (Pembaca)</field>
+        <field name="category_id" ref="module_category_kisah_stock_opname"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_stock_keeper" model="res.groups">
+        <field name="name">Stock Keeper</field>
+        <field name="category_id" ref="module_category_kisah_stock_opname"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_staf_operasional" model="res.groups">
+        <field name="name">Staf Operasional</field>
+        <field name="category_id" ref="module_category_kisah_stock_opname"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_head_divisi" model="res.groups">
+        <field name="name">Head Divisi</field>
+        <field name="category_id" ref="module_category_kisah_stock_opname"/>
+        <field name="implied_ids" eval="[(4, ref('group_pembaca')), (4, ref('stock.group_stock_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Record Rules -->
+    <!-- Aturan Pemeriksaan Ulang: Stock Keeper & Staf hanya melihat tugas miliknya -->
+    <record id="rule_hasil_cek_ulang_personal" model="ir.rule">
+        <field name="name">Hasil Cek Ulang: Pelaksana hanya melihat tugasnya</field>
+        <field name="model_id" ref="model_kisah_hasil_cek_ulang"/>
+        <field name="domain_force">[('penanggung_jawab_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_stock_keeper')), (4, ref('group_staf_operasional'))]"/>
+    </record>
+
+    <record id="rule_hasil_cek_ulang_head_divisi" model="ir.rule">
+        <field name="name">Hasil Cek Ulang: Head Divisi melihat semua</field>
+        <field name="model_id" ref="model_kisah_hasil_cek_ulang"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_head_divisi')), (4, ref('group_pembaca'))]"/>
+    </record>
+
+</odoo>
+

@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- L-10.1: Daftar Selisih Persediaan (Tree View) -->
+    <record id="view_kisah_stock_opname_tree" model="ir.ui.view">
+        <field name="name">kisah.stock.opname.tree</field>
+        <field name="model">kisah.stock.opname</field>
+        <field name="arch" type="xml">
+            <tree string="Selisih Persediaan">
+                <field name="periode"/>
+                <field name="gerai"/>
+                <field name="name" string="Nomor SO"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'rekap_selesai'"
+                       decoration-success="state == 'selesai'"/>
+                <field name="selisih_count" string="Jml Selisih"/>
+                <field name="status_penanganan" widget="badge"
+                       decoration-warning="status_penanganan in ['Terbuka', 'Diinvestigasi']"
+                       decoration-info="status_penanganan == 'Menunggu Cek Ulang'"
+                       decoration-success="status_penanganan in ['Stok Sesuai', 'Diarsipkan', 'Siap Koreksi']"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- L-10.2 / L-11.1: Formulir Selisih Persediaan & Koreksi (Form View) -->
+    <record id="view_kisah_stock_opname_form" model="ir.ui.view">
+        <field name="name">kisah.stock.opname.form</field>
+        <field name="model">kisah.stock.opname</field>
+        <field name="arch" type="xml">
+            <form string="Stock Opname">
+                <header>
+                    <button name="action_hitung_selisih" type="object" string="Hitung Selisih"
+                            class="btn-primary" invisible="selisih_count &gt; 0 or state != 'rekap_selesai'"/>
+                    <button name="action_minta_cek_ulang" type="object" string="Minta Pemeriksaan Ulang"
+                            class="btn-secondary" invisible="selisih_count == 0 or state != 'rekap_selesai'"/>
+                    <button name="action_buat_usulan_koreksi" type="object" string="Buat Usulan Koreksi"
+                            class="btn-primary" invisible="state != 'rekap_selesai' or penyesuaian_count &gt; 0 or selisih_bukan_nol_count == 0"/>
+                    <button name="action_buka_wizard_arsip" type="object" string="Setujui &amp; Arsipkan"
+                            class="btn-success" invisible="state != 'rekap_selesai'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="rekap_selesai,selesai"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Terkunci" bg_color="text-bg-secondary" invisible="not terkunci"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_selisih" class="oe_stat_button" type="object" icon="fa-balance-scale">
+                            <field name="selisih_count" widget="statinfo" string="Selisih"/>
+                        </button>
+                        <button name="action_view_perlu_investigasi" class="oe_stat_button" type="object" icon="fa-search">
+                            <field name="perlu_investigasi_count" widget="statinfo" string="Perlu Investigasi"/>
+                        </button>
+                        <button name="action_view_menunggu_cek_ulang" class="oe_stat_button" type="object" icon="fa-clock-o">
+                            <field name="menunggu_cek_ulang_count" widget="statinfo" string="Tunggu Cek"/>
+                        </button>
+                        <button name="action_view_sudah_dicek_ulang" class="oe_stat_button" type="object" icon="fa-check-circle">
+                            <field name="sudah_dicek_ulang_count" widget="statinfo" string="Sudah Dicek"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Nomor Stock Opname"/>
+                        <h1><field name="name" readonly="terkunci"/></h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="periode" readonly="terkunci"/>
+                            <field name="gerai" readonly="terkunci"/>
+                        </group>
+                        <group>
+                            <field name="tanggal_rekap" readonly="terkunci"/>
+                            <field name="head_divisi_id" readonly="terkunci"/>
+                            <field name="terkunci" invisible="1"/>
+                            <field name="penyesuaian_count" invisible="1"/>
+                            <field name="selisih_bukan_nol_count" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Selisih Persediaan" name="tab_selisih">
+                            <field name="selisih_ids" readonly="terkunci">
+                                <tree string="Selisih"
+                                      decoration-danger="selisih &lt; 0"
+                                      decoration-warning="selisih &gt; 0"
+                                      decoration-muted="selisih == 0">
+                                    <field name="product_id"/>
+                                    <field name="location_id"/>
+                                    <field name="jenis_lokasi"/>
+                                    <field name="uom_id"/>
+                                    <field name="jumlah_fisik"/>
+                                    <field name="saldo_tercatat"/>
+                                    <field name="selisih"/>
+                                    <field name="jumlah_dasar_koreksi" string="Dasar Koreksi"/>
+                                    <field name="state" widget="badge"
+                                           decoration-muted="state == 'sesuai'"
+                                           decoration-danger="state == 'terbuka'"
+                                           decoration-warning="state == 'diinvestigasi'"
+                                           decoration-info="state == 'menunggu_cek_ulang'"
+                                           decoration-success="state == 'sudah_dicek_ulang'"/>
+                                    <field name="ada_transaksi_setelah_rekap" widget="boolean_toggle" readonly="1" string="Ada Transaksi?"/>
+                                    <button name="action_investigasi" type="object" string="Investigasi"
+                                            class="btn-sm btn-outline-primary" invisible="state == 'sesuai'"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Rekap Penghitungan Fisik (FR-09)" name="tab_rekap">
+                            <field name="line_ids" readonly="terkunci">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="location_id"/>
+                                    <field name="uom_id"/>
+                                    <field name="jumlah_fisik"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Usulan Koreksi (UC-11)" name="tab_usulan">
+                            <field name="penyesuaian_ids" readonly="terkunci">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="tanggal_usulan"/>
+                                    <field name="diusulkan_oleh"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draf'"
+                                           decoration-danger="state == 'perlu_perbaikan'"
+                                           decoration-success="state == 'disetujui'"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Ringkasan &amp; Persetujuan" name="tab_persetujuan">
+                            <group>
+                                <group string="Persetujuan">
+                                    <field name="disetujui_oleh"/>
+                                    <field name="tanggal_persetujuan"/>
+                                    <field name="catatan_persetujuan"/>
+                                </group>
+                                <group string="Pengarsipan">
+                                    <field name="arsip_id"/>
+                                    <field name="status_penanganan"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_kisah_stock_opname_search" model="ir.ui.view">
+        <field name="name">kisah.stock.opname.search</field>
+        <field name="model">kisah.stock.opname</field>
+        <field name="arch" type="xml">
+            <search string="Cari Stock Opname">
+                <field name="name"/>
+                <field name="periode"/>
+                <field name="gerai"/>
+                <filter name="filter_rekap_selesai" string="Rekap Selesai" domain="[('state', '=', 'rekap_selesai')]"/>
+                <filter name="filter_selesai" string="Selesai (Diarsipkan)" domain="[('state', '=', 'selesai')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_periode" string="Periode" context="{'group_by': 'periode'}"/>
+                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'gerai'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
+

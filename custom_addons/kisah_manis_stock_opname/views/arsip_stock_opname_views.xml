@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- L-11.5: Daftar Arsip Stock Opname (Tree View) -->
+    <record id="view_kisah_arsip_stock_opname_tree" model="ir.ui.view">
+        <field name="name">kisah.arsip.stock.opname.tree</field>
+        <field name="model">kisah.arsip.stock.opname</field>
+        <field name="arch" type="xml">
+            <tree string="Arsip Stock Opname">
+                <field name="periode"/>
+                <field name="gerai"/>
+                <field name="name" string="Nomor Arsip"/>
+                <field name="jumlah_selisih" string="Total Selisih"/>
+                <field name="jumlah_koreksi_disetujui" string="Koreksi Disetujui"/>
+                <field name="diarsipkan_oleh"/>
+                <field name="tanggal_arsip"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Formulir Arsip Stock Opname (Read-only Form View) -->
+    <record id="view_kisah_arsip_stock_opname_form" model="ir.ui.view">
+        <field name="name">kisah.arsip.stock.opname.form</field>
+        <field name="model">kisah.arsip.stock.opname</field>
+        <field name="arch" type="xml">
+            <form string="Arsip Stock Opname" create="false" edit="false" delete="false">
+                <sheet>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-success"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nomor Arsip"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+
+                    <group>
+                        <group string="Informasi Umum">
+                            <field name="periode"/>
+                            <field name="gerai"/>
+                            <field name="stock_opname_id"/>
+                        </group>
+                        <group string="Ringkasan &amp; Pelaku">
+                            <field name="tanggal_arsip"/>
+                            <field name="diarsipkan_oleh"/>
+                            <field name="jumlah_selisih"/>
+                            <field name="jumlah_koreksi_disetujui"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Selisih" name="tab_selisih">
+                            <field name="selisih_ids">
+                                <tree>
+                                    <field name="product_id"/>
+                                    <field name="location_id"/>
+                                    <field name="jenis_lokasi"/>
+                                    <field name="uom_id"/>
+                                    <field name="jumlah_fisik"/>
+                                    <field name="saldo_tercatat"/>
+                                    <field name="selisih"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Investigasi" name="tab_investigasi">
+                            <field name="selisih_ids">
+                                <tree>
+                                    <field name="product_id"/>
+                                    <field name="location_id"/>
+                                    <field name="penyebab"/>
+                                    <field name="hasil_investigasi"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Pemeriksaan Ulang" name="tab_cek_ulang">
+                            <field name="selisih_ids">
+                                <tree>
+                                    <field name="product_id"/>
+                                    <field name="location_id"/>
+                                    <field name="cek_ulang_id" string="Tugas Cek Ulang"/>
+                                    <field name="jumlah_fisik_ulang"/>
+                                    <field name="jumlah_dasar_koreksi"/>
+                                    <field name="selisih_akhir"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Koreksi" name="tab_koreksi">
+                            <field name="penyesuaian_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="tanggal_usulan"/>
+                                    <field name="diusulkan_oleh"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Persetujuan" name="tab_persetujuan">
+                            <group>
+                                <group string="Persetujuan &amp; Penguncian">
+                                    <field name="disetujui_oleh"/>
+                                    <field name="tanggal_persetujuan"/>
+                                    <field name="catatan_persetujuan"/>
+                                </group>
+                            </group>
+                            <group string="Ringkasan Eksekutif">
+                                <field name="ringkasan" widget="html"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_kisah_arsip_stock_opname_search" model="ir.ui.view">
+        <field name="name">kisah.arsip.stock.opname.search</field>
+        <field name="model">kisah.arsip.stock.opname</field>
+        <field name="arch" type="xml">
+            <search string="Cari Arsip">
+                <field name="name"/>
+                <field name="periode"/>
+                <field name="gerai"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_periode" string="Periode" context="{'group_by': 'periode'}"/>
+                    <filter name="group_gerai" string="Gerai" context="{'group_by': 'gerai'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
+
