@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Saldo Awal di stock.quant -->
+    <record id="quant_gula_pasir" model="stock.quant">
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="quantity">20.0</field>
+    </record>
+
+    <record id="quant_susu_uht" model="stock.quant">
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="quantity">10.0</field>
+    </record>
+
+    <record id="quant_kopi_arabika" model="stock.quant">
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="quantity">5.0</field>
+    </record>
+
+    <!-- Data Rekap Stock Opname SO/2026-11 (FR-09 Rekap Selesai) -->
+    <record id="demo_so_2026_11" model="kisah.stock.opname">
+        <field name="name">SO/2026-11</field>
+        <field name="periode">2026-11</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
+        <field name="tanggal_rekap">2026-11-10</field>
+        <field name="head_divisi_id" ref="user_head_divisi"/>
+        <field name="state">rekap_selesai</field>
+    </record>
+
+    <record id="demo_line_gula" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_2026_11"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">18.0</field>
+    </record>
+
+    <record id="demo_line_susu" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_2026_11"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="jumlah_fisik">11.0</field>
+    </record>
+
+    <record id="demo_line_kopi" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_2026_11"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">5.0</field>
+    </record>
+</odoo>
+

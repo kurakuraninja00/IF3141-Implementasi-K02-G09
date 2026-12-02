@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- L-10.3: Formulir Investigasi Selisih -->
+    <record id="view_kisah_selisih_stok_form_investigasi" model="ir.ui.view">
+        <field name="name">kisah.selisih.stok.form.investigasi</field>
+        <field name="model">kisah.selisih.stok</field>
+        <field name="arch" type="xml">
+            <form string="Formulir Investigasi Selisih">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="terbuka,diinvestigasi,menunggu_cek_ulang,sudah_dicek_ulang"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="product_id" readonly="1"/></h2>
+                        <h4>Lokasi: <field name="location_id" readonly="1" class="oe_inline"/> (<field name="jenis_lokasi" readonly="1" class="oe_inline"/>)</h4>
+                    </div>
+                    <group>
+                        <group string="Data Fisik &amp; Tercatat">
+                            <field name="jumlah_fisik" readonly="1"/>
+                            <field name="saldo_tercatat" readonly="1"/>
+                            <field name="selisih" readonly="1"
+                                   decoration-danger="selisih &lt; 0"
+                                   decoration-warning="selisih &gt; 0"/>
+                            <field name="uom_id" readonly="1"/>
+                        </group>
+                        <group string="Hasil Investigasi Terakhir">
+                            <field name="penyebab" readonly="1"/>
+                            <field name="hasil_investigasi" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Riwayat Investigasi" name="tab_investigasi">
+                            <field name="investigasi_ids">
+                                <tree editable="bottom">
+                                    <field name="tanggal_investigasi" readonly="1"/>
+                                    <field name="diinvestigasi_oleh" readonly="1"/>
+                                    <field name="penyebab"/>
+                                    <field name="referensi_selisih"/>
+                                    <field name="hasil_investigasi"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Pemeriksaan Ulang" name="tab_cek_ulang">
+                            <group>
+                                <field name="cek_ulang_id" readonly="1"/>
+                                <field name="jumlah_fisik_ulang" readonly="1"/>
+                                <field name="jumlah_dasar_koreksi" readonly="1"/>
+                                <field name="selisih_akhir" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
+

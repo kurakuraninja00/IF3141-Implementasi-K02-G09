@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- L-10.5: Tugas Pemeriksaan Ulang Saya (Tree View) -->
+    <record id="view_kisah_hasil_cek_ulang_tree" model="ir.ui.view">
+        <field name="name">kisah.hasil.cek.ulang.tree</field>
+        <field name="model">kisah.hasil.cek.ulang</field>
+        <field name="arch" type="xml">
+            <tree string="Tugas Pemeriksaan Ulang">
+                <field name="stock_opname_id"/>
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="uom_id"/>
+                <field name="tanggal_penugasan"/>
+                <field name="ditugaskan_oleh"/>
+                <field name="penanggung_jawab_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'ditugaskan'"
+                       decoration-success="state == 'selesai'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- L-10.6: Formulir Hasil Pemeriksaan Ulang (Form View) -->
+    <record id="view_kisah_hasil_cek_ulang_form" model="ir.ui.view">
+        <field name="name">kisah.hasil.cek.ulang.form</field>
+        <field name="model">kisah.hasil.cek.ulang</field>
+        <field name="arch" type="xml">
+            <form string="Formulir Hasil Pemeriksaan Ulang">
+                <header>
+                    <button name="action_simpan_hasil" type="object" string="Simpan Hasil"
+                            class="btn-primary" invisible="state != 'ditugaskan'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="ditugaskan,selesai"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="product_id" readonly="1"/></h2>
+                        <h4>Lokasi: <field name="location_id" readonly="1"/></h4>
+                    </div>
+
+                    <group>
+                        <group string="Informasi Tugas">
+                            <field name="stock_opname_id" readonly="1"/>
+                            <field name="uom_id" readonly="1"/>
+                            <field name="ditugaskan_oleh" readonly="1"/>
+                            <field name="tanggal_penugasan" readonly="1"/>
+                            <field name="catatan_penugasan" readonly="1"/>
+                        </group>
+                        <group string="Input Hasil Pemeriksaan Ulang">
+                            <!-- Saldo tercatat sengaja TIDAK ditampilkan agar pemeriksaan fisik tidak bias (B-10.5) -->
+                            <field name="jumlah_fisik_ulang" readonly="state == 'selesai'" required="1"/>
+                            <field name="catatan" readonly="state == 'selesai'"/>
+                            <field name="tanggal_hasil" readonly="1" invisible="state != 'selesai'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_kisah_hasil_cek_ulang_search" model="ir.ui.view">
+        <field name="name">kisah.hasil.cek.ulang.search</field>
+        <field name="model">kisah.hasil.cek.ulang</field>
+        <field name="arch" type="xml">
+            <search string="Cari Tugas Cek Ulang">
+                <field name="product_id"/>
+                <field name="location_id"/>
+                <field name="penanggung_jawab_id"/>
+                <filter name="filter_tugas_saya" string="Tugas Saya" domain="[('penanggung_jawab_id', '=', uid)]"/>
+                <filter name="filter_belum_selesai" string="Belum Selesai" domain="[('state', '=', 'ditugaskan')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_stock_opname" string="Stock Opname" context="{'group_by': 'stock_opname_id'}"/>
+                    <filter name="group_penanggung_jawab" string="Penanggung Jawab" context="{'group_by': 'penanggung_jawab_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
+

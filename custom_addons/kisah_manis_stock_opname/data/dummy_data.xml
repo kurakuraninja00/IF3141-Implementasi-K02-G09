@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- ============================================================== -->
+    <!-- 1. DATA STOCK OPNAME (SELISIH PERSEDIAAN)                      -->
+    <!-- ============================================================== -->
+
+    <!-- SO 1: Gerai Dipatiukur (Periode 2026-11) -->
+    <record id="demo_so_dipatiukur" model="kisah.stock.opname">
+        <field name="name">SO/2026-11/001</field>
+        <field name="periode">2026-11</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
+        <field name="tanggal_rekap">2026-11-10</field>
+        <field name="head_divisi_id" ref="base.user_admin"/>
+        <field name="state">rekap_selesai</field>
+    </record>
+
+    <!-- Baris Rekap Fisik SO 1 -->
+    <record id="line_so1_gula" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">18.0</field>
+    </record>
+
+    <record id="line_so1_susu" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="jumlah_fisik">11.0</field>
+    </record>
+
+    <record id="line_so1_kopi" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">5.0</field>
+    </record>
+
+    <!-- Baris Selisih SO 1 -->
+    <record id="selisih_so1_gula" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jenis_lokasi">gudang</field>
+        <field name="jumlah_fisik">18.0</field>
+        <field name="saldo_tercatat">20.0</field>
+        <field name="state">diinvestigasi</field>
+    </record>
+
+    <record id="investigasi_so1_gula" model="kisah.investigasi.selisih">
+        <field name="selisih_id" ref="selisih_so1_gula"/>
+        <field name="penyebab">pemakaian_belum_dicatat</field>
+        <field name="referensi_selisih">NOTA-DIP-20261108</field>
+        <field name="hasil_investigasi">Ditemukan pemakaian 2 kg gula pasir untuk pembuatan sirup karamel belum diinput staf bar.</field>
+        <field name="diinvestigasi_oleh" ref="base.user_admin"/>
+        <field name="tanggal_investigasi">2026-11-10 14:00:00</field>
+    </record>
+
+    <record id="selisih_so1_susu" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="jenis_lokasi">operasional</field>
+        <field name="jumlah_fisik">11.0</field>
+        <field name="saldo_tercatat">10.0</field>
+        <field name="state">menunggu_cek_ulang</field>
+    </record>
+
+    <record id="selisih_so1_kopi" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jenis_lokasi">gudang</field>
+        <field name="jumlah_fisik">5.0</field>
+        <field name="saldo_tercatat">5.0</field>
+        <field name="state">sesuai</field>
+    </record>
+
+
+    <!-- SO 2: Gerai Dago (Periode 2026-11) -->
+    <record id="demo_so_dago" model="kisah.stock.opname">
+        <field name="name">SO/2026-11/002</field>
+        <field name="periode">2026-11</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
+        <field name="tanggal_rekap">2026-11-11</field>
+        <field name="head_divisi_id" ref="base.user_admin"/>
+        <field name="state">rekap_selesai</field>
+    </record>
+
+    <!-- Baris Rekap Fisik SO 2 -->
+    <record id="line_so2_gula" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">24.0</field>
+    </record>
+
+    <record id="line_so2_susu" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="jumlah_fisik">15.0</field>
+    </record>
+
+    <record id="line_so2_kopi" model="kisah.stock.opname.line">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jumlah_fisik">7.5</field>
+    </record>
+
+    <!-- Baris Selisih SO 2 -->
+    <record id="selisih_so2_gula" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jenis_lokasi">gudang</field>
+        <field name="jumlah_fisik">24.0</field>
+        <field name="saldo_tercatat">25.0</field>
+        <field name="state">terbuka</field>
+    </record>
+
+    <record id="selisih_so2_susu" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="jenis_lokasi">operasional</field>
+        <field name="jumlah_fisik">15.0</field>
+        <field name="saldo_tercatat">15.0</field>
+        <field name="state">sesuai</field>
+    </record>
+
+    <record id="selisih_so2_kopi" model="kisah.selisih.stok">
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="jenis_lokasi">gudang</field>
+        <field name="jumlah_fisik">7.5</field>
+        <field name="saldo_tercatat">8.0</field>
+        <field name="state">menunggu_cek_ulang</field>
+    </record>
+
+
+    <!-- ============================================================== -->
+    <!-- 2. DATA TUGAS PEMERIKSAAN ULANG SAYA                           -->
+    <!-- ============================================================== -->
+
+    <!-- Tugas 1: Susu UHT Gerai Dipatiukur (Ditugaskan ke Admin) -->
+    <record id="demo_tugas_cek_ulang_susu" model="kisah.hasil.cek.ulang">
+        <field name="selisih_id" ref="selisih_so1_susu"/>
+        <field name="penanggung_jawab_id" ref="base.user_admin"/>
+        <field name="ditugaskan_oleh" ref="base.user_admin"/>
+        <field name="tanggal_penugasan">2026-11-10 15:30:00</field>
+        <field name="catatan_penugasan">Tolong periksa ulang fisik Susu UHT di chiller utama dan chiller display bar.</field>
+        <field name="state">ditugaskan</field>
+    </record>
+
+    <!-- Update link cek_ulang_id pada selisih -->
+    <record id="selisih_so1_susu" model="kisah.selisih.stok">
+        <field name="cek_ulang_id" ref="demo_tugas_cek_ulang_susu"/>
+    </record>
+
+    <!-- Tugas 2: Kopi Arabika Gerai Dago (Ditugaskan ke Admin) -->
+    <record id="demo_tugas_cek_ulang_kopi" model="kisah.hasil.cek.ulang">
+        <field name="selisih_id" ref="selisih_so2_kopi"/>
+        <field name="penanggung_jawab_id" ref="base.user_admin"/>
+        <field name="ditugaskan_oleh" ref="base.user_admin"/>
+        <field name="tanggal_penugasan">2026-11-11 11:00:00</field>
+        <field name="catatan_penugasan">Cek ulang kemasan kopi arabika di rak gudang kering, pastikan timbangan digital terkalibrasi.</field>
+        <field name="state">ditugaskan</field>
+    </record>
+
+    <!-- Update link cek_ulang_id pada selisih -->
+    <record id="selisih_so2_kopi" model="kisah.selisih.stok">
+        <field name="cek_ulang_id" ref="demo_tugas_cek_ulang_kopi"/>
+    </record>
+
+
+    <!-- ============================================================== -->
+    <!-- 3. DATA KOREKSI PERSEDIAAN                                     -->
+    <!-- ============================================================== -->
+
+    <!-- Usulan 1: Periode 2026-11 (Status: Draf) -->
+    <record id="demo_usulan_koreksi_nov" model="kisah.penyesuaian.stok">
+        <field name="name">KOR/2026-11/01</field>
+        <field name="stock_opname_id" ref="demo_so_dipatiukur"/>
+        <field name="state">draf</field>
+        <field name="diusulkan_oleh" ref="base.user_admin"/>
+        <field name="tanggal_usulan">2026-11-11 08:30:00</field>
+        <field name="alasan_koreksi">Penyesuaian selisih fisik bahan baku gerai Sunda periode November 2026.</field>
+    </record>
+
+    <record id="line_usulan_nov_gula" model="kisah.penyesuaian.stok.line">
+        <field name="penyesuaian_id" ref="demo_usulan_koreksi_nov"/>
+        <field name="selisih_id" ref="selisih_so1_gula"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="saldo_tercatat">20.0</field>
+        <field name="jumlah_dasar">18.0</field>
+        <field name="jumlah_penyesuaian">-2.0</field>
+    </record>
+
+    <record id="line_usulan_nov_susu" model="kisah.penyesuaian.stok.line">
+        <field name="penyesuaian_id" ref="demo_usulan_koreksi_nov"/>
+        <field name="selisih_id" ref="selisih_so1_susu"/>
+        <field name="product_id" ref="product_susu_uht"/>
+        <field name="location_id" ref="location_bar_chiller"/>
+        <field name="saldo_tercatat">10.0</field>
+        <field name="jumlah_dasar">11.0</field>
+        <field name="jumlah_penyesuaian">1.0</field>
+    </record>
+
+    <!-- Usulan 1b: Periode 2026-11 Gerai Dago (Status: Draf) -->
+    <record id="demo_usulan_koreksi_nov_dago" model="kisah.penyesuaian.stok">
+        <field name="name">KOR/2026-11/02</field>
+        <field name="stock_opname_id" ref="demo_so_dago"/>
+        <field name="state">draf</field>
+        <field name="diusulkan_oleh" ref="base.user_admin"/>
+        <field name="tanggal_usulan">2026-11-11 14:00:00</field>
+        <field name="alasan_koreksi">Usulan penyesuaian selisih stok bahan baku gerai Dago periode November 2026.</field>
+    </record>
+
+    <record id="line_usulan_dago_gula" model="kisah.penyesuaian.stok.line">
+        <field name="penyesuaian_id" ref="demo_usulan_koreksi_nov_dago"/>
+        <field name="selisih_id" ref="selisih_so2_gula"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="saldo_tercatat">25.0</field>
+        <field name="jumlah_dasar">24.0</field>
+        <field name="jumlah_penyesuaian">-1.0</field>
+    </record>
+
+    <record id="line_usulan_dago_kopi" model="kisah.penyesuaian.stok.line">
+        <field name="penyesuaian_id" ref="demo_usulan_koreksi_nov_dago"/>
+        <field name="selisih_id" ref="selisih_so2_kopi"/>
+        <field name="product_id" ref="product_kopi_arabika"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="saldo_tercatat">8.0</field>
+        <field name="jumlah_dasar">7.5</field>
+        <field name="jumlah_penyesuaian">-0.5</field>
+    </record>
+
+
+    <!-- SO Tambahan untuk Riwayat Koreksi Oktober -->
+    <record id="demo_so_dago_okt" model="kisah.stock.opname">
+        <field name="name">SO/2026-10/001</field>
+        <field name="periode">2026-10</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
+        <field name="tanggal_rekap">2026-10-31</field>
+        <field name="head_divisi_id" ref="base.user_admin"/>
+        <field name="disetujui_oleh" ref="base.user_admin"/>
+        <field name="tanggal_persetujuan">2026-10-31 17:30:00</field>
+        <field name="catatan_persetujuan">Semua selisih telah dikonfirmasi dan disetujui untuk dipotong dari sistem.</field>
+        <field name="state">selesai</field>
+        <field name="terkunci">True</field>
+    </record>
+
+    <!-- Usulan 2: Periode 2026-10 (Status: Disetujui) -->
+    <record id="demo_usulan_koreksi_okt" model="kisah.penyesuaian.stok">
+        <field name="name">KOR/2026-10/01</field>
+        <field name="stock_opname_id" ref="demo_so_dago_okt"/>
+        <field name="state">disetujui</field>
+        <field name="diusulkan_oleh" ref="base.user_admin"/>
+        <field name="tanggal_usulan">2026-10-31 16:00:00</field>
+        <field name="ditinjau_oleh" ref="base.user_admin"/>
+        <field name="tanggal_tinjau">2026-10-31 17:00:00</field>
+        <field name="catatan_peninjauan">Koreksi telah diverifikasi sesuai hasil pemeriksaan ulang dan disahkan.</field>
+        <field name="alasan_koreksi">Koreksi akhir periode Oktober 2026.</field>
+    </record>
+
+    <record id="line_usulan_okt_gula" model="kisah.penyesuaian.stok.line">
+        <field name="penyesuaian_id" ref="demo_usulan_koreksi_okt"/>
+        <field name="product_id" ref="product_gula_pasir"/>
+        <field name="location_id" ref="location_gudang_stok"/>
+        <field name="saldo_tercatat">25.0</field>
+        <field name="jumlah_dasar">23.0</field>
+        <field name="jumlah_penyesuaian">-2.0</field>
+        <field name="jumlah_disahkan">-2.0</field>
+    </record>
+
+
+    <!-- ============================================================== -->
+    <!-- 4. DATA ARSIP STOCK OPNAME                                     -->
+    <!-- ============================================================== -->
+
+    <!-- SO Tambahan untuk Riwayat September -->
+    <record id="demo_so_dipatiukur_sep" model="kisah.stock.opname">
+        <field name="name">SO/2026-09/001</field>
+        <field name="periode">2026-09</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
+        <field name="tanggal_rekap">2026-09-30</field>
+        <field name="head_divisi_id" ref="base.user_admin"/>
+        <field name="disetujui_oleh" ref="base.user_admin"/>
+        <field name="tanggal_persetujuan">2026-09-30 17:45:00</field>
+        <field name="catatan_persetujuan">Stock opname September selesai tanpa kendala.</field>
+        <field name="state">selesai</field>
+        <field name="terkunci">True</field>
+    </record>
+
+    <!-- Arsip 1: Periode 2026-09 (Gerai Dipatiukur) -->
+    <record id="demo_arsip_sep" model="kisah.arsip.stock.opname">
+        <field name="name">ARS/2026-09/SO-2026-09-001</field>
+        <field name="stock_opname_id" ref="demo_so_dipatiukur_sep"/>
+        <field name="periode">2026-09</field>
+        <field name="branch_id" ref="kisah_manis.branch_sunda"/>
+        <field name="tanggal_arsip">2026-09-30 18:00:00</field>
+        <field name="diarsipkan_oleh" ref="base.user_admin"/>
+        <field name="jumlah_selisih">3</field>
+        <field name="jumlah_koreksi_disetujui">2</field>
+        <field name="ringkasan"><![CDATA[
+            <div>
+                <h4>Laporan Stock Opname Periode September 2026</h4>
+                <p>Gerai: <b>Kisah Manis Sunda</b></p>
+                <p>Total 3 item selisih telah diselesaikan. 2 item disetujui penyesuaian stoknya dan saldo persediaan telah disahkan oleh Head Divisi.</p>
+            </div>
+        ]]></field>
+    </record>
+
+    <!-- Link arsip ke SO September -->
+    <record id="demo_so_dipatiukur_sep" model="kisah.stock.opname">
+        <field name="arsip_id" ref="demo_arsip_sep"/>
+    </record>
+
+    <!-- Arsip 2: Periode 2026-10 (Gerai Dago) -->
+    <record id="demo_arsip_okt" model="kisah.arsip.stock.opname">
+        <field name="name">ARS/2026-10/SO-2026-10-001</field>
+        <field name="stock_opname_id" ref="demo_so_dago_okt"/>
+        <field name="periode">2026-10</field>
+        <field name="branch_id" ref="kisah_manis.branch_dago"/>
+        <field name="tanggal_arsip">2026-10-31 18:30:00</field>
+        <field name="diarsipkan_oleh" ref="base.user_admin"/>
+        <field name="jumlah_selisih">2</field>
+        <field name="jumlah_koreksi_disetujui">1</field>
+        <field name="ringkasan"><![CDATA[
+            <div>
+                <h4>Laporan Stock Opname Periode Oktober 2026</h4>
+                <p>Gerai: <b>Kisah Manis Dago</b></p>
+                <p>Stock opname telah dikunci secara permanen. Seluruh penyesuaian stok telah diterapkan pada modul Inventory.</p>
+            </div>
+        ]]></field>
+    </record>
+
+    <!-- Link arsip ke SO Oktober -->
+    <record id="demo_so_dago_okt" model="kisah.stock.opname">
+        <field name="arsip_id" ref="demo_arsip_okt"/>
+    </record>
+
+</odoo>
+
