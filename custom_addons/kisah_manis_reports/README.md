@@ -2,7 +2,7 @@
 
 Add-on terpisah, Odoo 17. Tidak mengubah sumber modul A/B/D/E, grup native,
 saldo, purchase order, atau transaksi. Dependensi: `kisah_manis_operations`
-dan `kisah_manis_pengadaan` beserta dependensinya.
+dan `kisah_manis_pengadaan`, serta `kisah_manis_stock_opname` beserta dependensinya.
 
 Rencana implementasi: (1) pakai pemetaan dan peran A; (2) baca saldo serta
 mutasi native untuk UC-04; (3) rekap pemakaian dan pengadaan untuk UC-12;
@@ -25,10 +25,14 @@ dipilih untuk laporan lintas gerai sesuai cakupan akun.
   kuantitas diterima neto terkini dari `qty_received`. Ini bukan laporan
   penerimaan historis pada tanggal akhir. Lokasi operasional bukan lokasi
   pengadaan. Status mencakup draf dan batal agar aktivitas dapat ditelusuri.
-- Selisih: **belum lengkap sampai UC-10 terintegrasi**. Tampilan menjelaskan
-  sumber belum tersedia. Pemilik F dapat mewarisi metode privat `_variance`
-  untuk mengembalikan `(headers, rows)` dari selisih resmi sesuai filter.
-  Jangan mengganti snapshot stok resmi dengan saldo terkini.
+- Selisih: membaca `kisah.selisih.stok` dari rekap selesai atau arsip, disaring
+  berdasarkan tanggal rekap (inklusif), gerai, lokasi native, bahan, dan perusahaan.
+  Menampilkan snapshot tercatat, fisik, selisih awal/akhir, pemeriksaan ulang
+  yang selesai, koreksi disahkan UC-11, dan status arsip. Snapshot tidak
+  diganti saldo terkini setelah koreksi. Baris sesuai (selisih nol) tetap tampil.
+  Koreksi UC-11 tercermin pada saldo dan riwayat native UC-04 tanpa mutasi tambahan.
+  Integrasi ini membaca hasil resmi F; tidak menyalin atau membuat rekap UC-09
+  menjadi rekap F secara otomatis.
 
 Operasional dapat membaca ketersediaan/riwayat. Stock Keeper, Purchasing,
 dan Manajemen dapat melihat laporan persediaan/pemakaian/selisih;
@@ -51,6 +55,18 @@ docker compose run --rm -T web odoo -d km_m5_reports_test -i kisah_manis_reports
 ```
 
 Pada database uji yang sudah terpasang gunakan `-u`, bukan `-i`.
+
+Upgrade dari versi laporan sebelum integrasi F:
+
+```powershell
+docker compose run --rm -T web odoo -d km_m5_demo -i kisah_manis_stock_opname -u kisah_manis_reports --stop-after-init --without-demo=all --no-http
+```
+
+Validasi integrasi F: 12 pengujian laporan dan stock opname lulus (0 gagal,
+0 galat) pada `km_m5_reports_test`. Pengujian membuktikan koreksi yang
+disetujui memperbarui saldo dan riwayat UC-04, sementara laporan UC-12 tetap
+membaca snapshot resmi. Filter tanggal dan gerai juga diverifikasi.
+Database demo belum di-upgrade oleh perubahan ini.
 
 Validasi 2 Desember 2026 pada Odoo 17 melalui Docker:
 

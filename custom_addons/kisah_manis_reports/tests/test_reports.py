@@ -63,11 +63,45 @@ class TestReports(TransactionCase):
                 self._report(self.operator, kind=kind).action_generate()
         self._report(self.operator).action_generate()
 
-    def test_unmapped_and_variance_are_explicit(self):
+    def test_unmapped_and_empty_variance(self):
         report = self._report(ingredient_id=self.env.ref("kisah_manis.ingredient_sugar").id)
         self.assertEqual(report._report_data()[1][0][3], "Belum dipetakan")
         report.kind = "variance"
-        self.assertIn("belum terintegrasi", report._report_data()[1][0][0])
+        self.assertFalse(report._report_data()[1])
+
+    def test_official_variance_and_approved_correction(self):
+        product = self.ingredient.product_id
+        native = self.location.stock_location_id
+        opname = self.env["kisah.stock.opname"].create({
+            "name": "SO-REPORT", "periode": "2026-12", "branch_id": self.branch.id,
+            "tanggal_rekap": "2026-12-02"})
+        line = self.env["kisah.selisih.stok"].create({
+            "stock_opname_id": opname.id, "product_id": product.id, "location_id": native.id,
+            "saldo_tercatat": 10, "jumlah_fisik": 8})
+        self.env["stock.quant"]._update_available_quantity(product, native, 10)
+        report = self._report(kind="variance")
+        rows = report._report_data()[1]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][5:8], [10000, 8000, -2000])
+        correction = self.env["kisah.penyesuaian.stok"].create({
+            "stock_opname_id": opname.id,
+            "line_ids": [Command.create({"selisih_id": line.id, "product_id": product.id,
+                "location_id": native.id, "saldo_tercatat": 10,
+                "jumlah_dasar": 8, "jumlah_penyesuaian": -2})]})
+        correction.terapkan_koreksi_ke_stok()
+        rows = report._report_data()[1]
+        self.assertEqual(rows[0][5:8], [10000, 8000, -2000])
+        self.assertEqual(rows[0][10], -2000)
+        report.kind = "availability"
+        self.assertEqual(report._report_data()[1][0][3], 8000)
+        report.write({"kind": "history", "date_from": "2020-01-01", "date_to": "2099-01-01"})
+        self.assertTrue(any(row[4] == "Penyesuaian / Stok Awal" and row[5] == -2000
+                            for row in report._report_data()[1]))
+        report.write({"kind": "variance", "date_from": "2026-12-03"})
+        self.assertFalse(report._report_data()[1])
+        report.write({"date_from": "2026-12-01"})
+        opname.branch_id = self.other
+        self.assertFalse(report._report_data()[1])
 
     def test_html_escape_and_private_results(self):
         self.ingredient.name = "<script>alert(1)</script>"

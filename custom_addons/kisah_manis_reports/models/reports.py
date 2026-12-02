@@ -177,9 +177,37 @@ class InventoryReport(models.TransientModel):
         return ["Gerai", "Pesanan", "Pemasok", "Bahan", "Status", "Dipesan", "Diterima (neto)", "Satuan"], rows
 
     def _variance(self, locations, ingredients):
-        # Extension point for the owner of UC-10. Never substitute current quants
-        # for the historical stock snapshot used by an official discrepancy record.
-        return ["Status Sumber Data"], [["Laporan selisih belum tersedia: sumber UC-10 belum terintegrasi."]]
+        rows = []
+        for location in locations.filtered("stock_location_id"):
+            materials = ingredients.filtered(lambda i: i.branch_id == location.branch_id and i.product_id)
+            by_product = {i.product_id.id: i for i in materials}
+            lines = self.env["kisah.selisih.stok"].sudo().search([
+                ("stock_opname_id.branch_id", "=", location.branch_id.id),
+                ("stock_opname_id.state", "in", ["rekap_selesai", "selesai"]),
+                ("stock_opname_id.tanggal_rekap", ">=", self.date_from),
+                ("stock_opname_id.tanggal_rekap", "<=", self.date_to),
+                ("location_id", "=", location.stock_location_id.id),
+                ("location_id.company_id", "in", self.env.companies.ids),
+                ("product_id", "in", list(by_product)),
+            ], order="stock_opname_id, id")
+            corrections = self.env["kisah.penyesuaian.stok.line"].sudo().search([
+                ("selisih_id", "in", lines.ids), ("penyesuaian_id.state", "=", "disetujui")])
+            for line in lines:
+                ingredient = by_product[line.product_id.id]
+                opname = line.stock_opname_id
+                convert = lambda q: line.uom_id._compute_quantity(q, ingredient.usage_uom_id, round=False)
+                approved = corrections.filtered(lambda c: c.selisih_id == line and c.penyesuaian_id.stock_opname_id == opname)
+                rows.append([opname.tanggal_rekap, location.branch_id.name, location.name,
+                             ingredient.name, opname.name, convert(line.saldo_tercatat),
+                             convert(line.jumlah_fisik), convert(line.selisih),
+                             convert(line.jumlah_fisik_ulang) if line.cek_ulang_id.state == "selesai" else "—",
+                             convert(line.selisih_akhir), convert(sum(approved.mapped("jumlah_disahkan"))),
+                             ingredient.usage_uom_id.name, dict(line._fields["state"].selection)[line.state],
+                             "Diarsipkan" if opname.arsip_id else "Belum diarsipkan"])
+        rows.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
+        return ["Tanggal Rekap", "Gerai", "Lokasi", "Bahan", "Stock Opname", "Snapshot Tercatat",
+                "Fisik", "Selisih Awal", "Fisik Ulang", "Selisih Akhir", "Koreksi Disahkan",
+                "Satuan", "Status Selisih", "Arsip"], rows
 
     def _report_data(self):
         locations, ingredients = self._references()
@@ -204,7 +232,7 @@ class InventoryReport(models.TransientModel):
                 Markup("<{0}>{1}</{0}>").format(tag, escape(format(v, ".4g") if isinstance(v, float) else v or "—"))
                 for v in values)
             body = Markup("").join(Markup("<tr>{}</tr>").format(cells(row, "td")) for row in rows)
-            note = "Saldo terkini; filter periode tidak berlaku." if report.kind == "availability" else (
+            note = "Periode berdasarkan tanggal rekap; selisih memakai snapshot resmi UC-10, bukan saldo terkini." if report.kind == "variance" else "Saldo terkini; filter periode tidak berlaku." if report.kind == "availability" else (
                 "Periode berdasarkan tanggal pesanan; jumlah diterima adalah neto terkini." if report.kind == "procurement"
                 else "Periode mengikuti zona waktu akun pengguna.")
             report.result = Markup('<p>{}</p><p>{} baris.</p><table class="table table-striped"><thead><tr>{}</tr></thead><tbody>{}</tbody></table>').format(
