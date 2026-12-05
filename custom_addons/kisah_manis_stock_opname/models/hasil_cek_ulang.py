@@ -88,13 +88,13 @@ class KisahHasilCekUlang(models.Model):
     def write(self, vals):
         if not self.env.context.get("bypass_lock") and not self.env.context.get("install_mode"):
             for rec in self:
-                if rec.stock_opname_id.terkunci:
+                if rec.sudo().stock_opname_id.terkunci:
                     raise UserError(_("Hasil stock opname sudah selesai dan tidak dapat diubah."))
         return super().write(vals)
 
     def unlink(self):
         for rec in self:
-            if rec.stock_opname_id.terkunci:
+            if rec.sudo().stock_opname_id.terkunci:
                 raise UserError(_("Hasil stock opname sudah selesai dan tidak dapat diubah."))
         return super().unlink()
 

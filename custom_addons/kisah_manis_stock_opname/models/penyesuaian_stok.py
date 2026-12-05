@@ -1,5 +1,5 @@
-from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo import SUPERUSER_ID, _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class KisahPenyesuaianStok(models.Model):
@@ -72,6 +72,10 @@ class KisahPenyesuaianStok(models.Model):
                 if abs(line.jumlah_penyesuaian - penyesuaian_awal) > 0.0001 and not rec.alasan_koreksi:
                     raise ValidationError(_("Alasan koreksi wajib diisi bila jumlah penyesuaian diubah dari nilai awal."))
 
+    # akun tanpa email tetap boleh menulis catatan di chatter
+    def _message_compute_author(self, author_id=None, email_from=None, raise_on_email=True):
+        return super()._message_compute_author(author_id, email_from, raise_on_email=False)
+
     def write(self, vals):
         if not self.env.context.get("bypass_lock") and not self.env.context.get("install_mode"):
             for rec in self:
@@ -103,6 +107,21 @@ class KisahPenyesuaianStok(models.Model):
     def terapkan_koreksi_ke_stok(self):
         """Aturan B-11.3: Menerapkan koreksi ke stock.quant Odoo."""
         self.ensure_one()
+        if not self.env.user.has_group("kisah_manis_stock_opname.group_head_divisi"):
+            raise AccessError(_("Hanya Head Divisi yang dapat menyetujui koreksi."))
+        self.check_access_rights("write")
+        self.check_access_rule("write")
+        branch = self.stock_opname_id.branch_id
+        if branch not in self.env.user.km_branch_ids:
+            raise AccessError(_("Gerai usulan koreksi berada di luar cakupan akun Anda."))
+        warehouse = branch.stock_warehouse_id
+        locations = self.line_ids.location_id
+        if not warehouse or warehouse.company_id not in self.env.companies or any(
+            location.usage != "internal" or location.warehouse_id != warehouse
+            or location.company_id != warehouse.company_id
+            for location in locations
+        ):
+            raise AccessError(_("Lokasi koreksi harus berada di gudang Odoo gerai usulan."))
         if self.state != "draf":
             raise UserError(_("Hanya usulan berstatus Draf yang dapat disetujui."))
 
@@ -119,7 +138,7 @@ class KisahPenyesuaianStok(models.Model):
                     raise ValidationError(_("Hasil koreksi untuk %s tidak boleh negatif.", line.product_id.name))
 
                 # Ambil atau buat quant
-                quant = self.env["stock.quant"].sudo().search([
+                quant = self.env["stock.quant"].with_user(SUPERUSER_ID).search([
                     ("product_id", "=", line.product_id.id),
                     ("location_id", "=", line.location_id.id),
                 ], limit=1)
@@ -135,7 +154,7 @@ class KisahPenyesuaianStok(models.Model):
                     quant.action_apply_inventory()
                 else:
                     # Jika belum ada quant di lokasi tersebut
-                    quant = self.env["stock.quant"].sudo().create({
+                    quant = self.env["stock.quant"].with_user(SUPERUSER_ID).create({
                         "product_id": line.product_id.id,
                         "location_id": line.location_id.id,
                         "inventory_quantity": hasil,
