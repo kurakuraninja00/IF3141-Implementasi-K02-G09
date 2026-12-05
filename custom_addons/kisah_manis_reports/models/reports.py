@@ -33,13 +33,20 @@ class InventoryReport(models.TransientModel):
         if self.kind != "procurement":
             self.supplier_id = False
 
+    def _check_report_owner(self):
+        for report in self:
+            # Onchange reads unsaved form records without create_uid. Existing
+            # records (including their onchange copies) must retain ownership.
+            persisted = report if report.id else report._origin
+            if persisted and not self.env.su and persisted.sudo().create_uid != self.env.user:
+                raise AccessError("Hasil laporan hanya dapat dibaca oleh pembuatnya.")
+
     def _authorize(self):
         self.ensure_one()
         self.check_access_rights("read")
         self.check_access_rule("read")
         user = self.env.user
-        if not self.env.su and self.sudo().create_uid != user:
-            raise AccessError("Hasil laporan hanya dapat dibaca oleh pembuatnya.")
+        self._check_report_owner()
         roles = {role for role in ("operations", "keeper", "purchasing", "manager")
                  if user.has_group("kisah_manis.group_" + role)}
         if not self.env.su:
@@ -68,8 +75,7 @@ class InventoryReport(models.TransientModel):
     def read(self, fields=None, load="_classic_read"):
         # Computed values may already be cached. Recheck scope on every RPC read.
         for report in self:
-            if not self.env.su and report.sudo().create_uid != self.env.user:
-                raise AccessError("Hasil laporan hanya dapat dibaca oleh pembuatnya.")
+            report._check_report_owner()
             if report.generated:
                 report._authorize()
         return super().read(fields=fields, load=load)
