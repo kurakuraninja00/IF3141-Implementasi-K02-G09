@@ -1,5 +1,28 @@
 # UC-04 dan UC-12 — Potongan C
 
+## Seed demo UC-04/12
+
+Setelah modul laporan dan akun demo terpasang, jalankan dari root proyek:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/seed_reports_demo.ps1
+docker compose up -d
+```
+
+Skrip memakai database `km_m5_demo` (dapat diganti lewat `-Database`). Data sintetis
+Susu UHT Sunda: stok awal 10 L, PO dan penerimaan 5 L, perpindahan 4 L ke Bar,
+pemakaian Bar 1 L, serta rekap resmi dengan selisih -0,5 L yang belum dikoreksi.
+Tambahan saldo akhirnya Gudang 11 L dan Bar 3 L; saldo lama tetap dipertahankan.
+Jumlah laporan memakai mL. Pilih tanggal seed pada filter periode (dicetak skrip),
+gerai Sunda, dan bahan Susu UHT. Gunakan `km_manager` untuk semua jenis laporan,
+atau `km_operations` untuk ketersediaan dan riwayat.
+
+Seed dilakukan dalam satu transaksi dan memeriksa kelima jenis informasi sebelum
+commit. Marker database mencegah duplikasi saat dijalankan ulang; pengulangan
+tidak mengubah tanggal transaksi atau mengembalikan data yang diedit manual.
+Rekap selisih adalah fixture langsung pada model resmi, bukan demonstrasi alur
+persetujuan stock opname. Data Dago tidak ditambahkan oleh skrip ini.
+
 Add-on terpisah, Odoo 17. Tidak mengubah sumber modul A/B/D/E, grup native,
 saldo, purchase order, atau transaksi. Dependensi: `kisah_manis_operations`
 dan `kisah_manis_pengadaan`, serta `kisah_manis_stock_opname` beserta dependensinya.

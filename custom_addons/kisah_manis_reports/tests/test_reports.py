@@ -25,6 +25,19 @@ class TestReports(TransactionCase):
             "ingredient_id": self.ingredient.id, "date_from": "2026-12-01", "date_to": "2026-12-02",
         }, **values))
 
+    def test_new_form_read_and_saved_owner(self):
+        for user in (self.operator, self.manager):
+            model = self.env["km.inventory.report"].with_user(user)
+            draft = model.new({"kind": "availability"})
+            self.assertFalse(draft.read(["result"])[0]["result"])
+            saved = self._report(user)
+            saved.read(["result"])
+            other = self.manager if user == self.operator else self.operator
+            with self.assertRaises(AccessError):
+                saved.with_user(other).read(["result"])
+            with self.assertRaises(AccessError):
+                model.with_user(other).new({}, origin=saved.with_user(other)).read(["result"])
+
     def test_stock_and_history_are_read_only(self):
         product = self.ingredient.product_id
         location = self.location.stock_location_id
