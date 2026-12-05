@@ -242,3 +242,38 @@ class TestPengadaan(TransactionCase):
                     "action_rfq_send", "action_create_invoice"}
         self.assertTrue(changing <= buttons(self.purchasing))
         self.assertFalse(changing & buttons(self.finance))
+
+    def test_jumlah_harus_positif(self):
+        for quantity in (0, -5):
+            with self.assertRaises(UserError):
+                self._order(quantity).button_confirm()
+
+    def test_bahan_harus_dipasok_pemasok(self):
+        other = self.env["res.partner"].create({"name": "Pemasok Lain Uji"})
+        order = self._order()
+        order.sudo().partner_id = other
+        with self.assertRaises(UserError):
+            order.button_confirm()
+        self.assertEqual(order.state, "draft")
+
+    def test_lock_hanya_setelah_diterima_lengkap(self):
+        order = self._order()
+        order.button_confirm()
+        with self.assertRaises(UserError):
+            order.button_done()
+        self._receive(order)
+        order.button_done()
+        self.assertEqual(order.state, "done")
+
+    def test_referensi_permintaan_bahan(self):
+        request = self.env["km.material.request"].create({
+            "branch_id": self.env.ref("kisah_manis.branch_sunda").id,
+            "line_ids": [Command.create({
+                "ingredient_id": self.env.ref("kisah_manis.ingredient_milk_sunda").id, "quantity": 5})]})
+        request.action_submit()
+        self.purchasing.sudo().write({"km_branch_ids": [Command.set(request.branch_id.ids)]})
+        order = self._order()
+        order.write({"km_request_ids": [Command.link(request.id)]})
+        self.assertEqual(request.purchase_order_ids, order.sudo())
+        with self.assertRaises(AccessError):
+            order.with_user(self.finance).read(["km_request_ids"])
