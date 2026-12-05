@@ -1,5 +1,5 @@
 from odoo import SUPERUSER_ID, _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class KisahPenyesuaianStok(models.Model):
@@ -107,9 +107,21 @@ class KisahPenyesuaianStok(models.Model):
     def terapkan_koreksi_ke_stok(self):
         """Aturan B-11.3: Menerapkan koreksi ke stock.quant Odoo."""
         self.ensure_one()
-        # penyesuaian stok butuh hak Stock Manager, jadi wewenang Head Divisi diperiksa di sini
         if not self.env.user.has_group("kisah_manis_stock_opname.group_head_divisi"):
-            raise UserError(_("Hanya Head Divisi yang dapat menyetujui koreksi."))
+            raise AccessError(_("Hanya Head Divisi yang dapat menyetujui koreksi."))
+        self.check_access_rights("write")
+        self.check_access_rule("write")
+        branch = self.stock_opname_id.branch_id
+        if branch not in self.env.user.km_branch_ids:
+            raise AccessError(_("Gerai usulan koreksi berada di luar cakupan akun Anda."))
+        warehouse = branch.stock_warehouse_id
+        locations = self.line_ids.location_id
+        if not warehouse or warehouse.company_id not in self.env.companies or any(
+            location.usage != "internal" or location.warehouse_id != warehouse
+            or location.company_id != warehouse.company_id
+            for location in locations
+        ):
+            raise AccessError(_("Lokasi koreksi harus berada di gudang Odoo gerai usulan."))
         if self.state != "draf":
             raise UserError(_("Hanya usulan berstatus Draf yang dapat disetujui."))
 

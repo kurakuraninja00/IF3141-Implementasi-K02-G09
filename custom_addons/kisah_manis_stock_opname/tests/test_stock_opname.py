@@ -7,13 +7,23 @@ class TestStockOpname(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         # Kelompok pengguna
-        group_head = cls.env.ref("kisah_manis_stock_opname.group_head_divisi")
+        group_head = cls.env.ref("kisah_manis.group_head")
         group_sk = cls.env.ref("kisah_manis_stock_opname.group_stock_keeper")
+        group_operator = cls.env.ref("kisah_manis.group_operations")
+        cls.branch_sunda = cls.env.ref("kisah_manis.branch_sunda")
+        cls.branch_dago = cls.env.ref("kisah_manis.branch_dago")
 
         cls.user_head = cls.env["res.users"].create({
             "name": "Head Tester",
             "login": "head_test",
             "groups_id": [(6, 0, [group_head.id])],
+            "km_branch_ids": [(6, 0, cls.branch_sunda.ids)],
+        })
+        cls.user_operator = cls.env["res.users"].create({
+            "name": "Operasional Tester",
+            "login": "operator_test",
+            "groups_id": [(6, 0, [group_operator.id])],
+            "km_branch_ids": [(6, 0, cls.branch_sunda.ids)],
         })
         cls.user_sk1 = cls.env["res.users"].create({
             "name": "Stock Keeper 1",
@@ -26,16 +36,13 @@ class TestStockOpname(TransactionCase):
             "groups_id": [(6, 0, [group_sk.id])],
         })
 
-        cls.branch_sunda = cls.env.ref("kisah_manis.branch_sunda")
-        cls.branch_dago = cls.env.ref("kisah_manis.branch_dago")
-
-        # Master Data
-        cls.location_gudang = cls.env.ref("kisah_manis_stock_opname.location_gudang_stok", raise_if_not_found=False)
-        if not cls.location_gudang:
-            cls.location_gudang = cls.env["stock.location"].create({
-                "name": "Gudang/Stok Test",
-                "usage": "internal",
-            })
+        warehouse_location = cls.env.ref("kisah_manis.warehouse_sunda").stock_location_id
+        cls.location_gudang = cls.env["stock.location"].create({
+            "name": "Rak Uji Stock Opname",
+            "usage": "internal",
+            "location_id": warehouse_location.id,
+            "company_id": warehouse_location.company_id.id,
+        })
 
         cls.product_gula = cls.env.ref("kisah_manis_stock_opname.product_gula_pasir", raise_if_not_found=False)
         if not cls.product_gula:
@@ -144,12 +151,37 @@ class TestStockOpname(TransactionCase):
         self.assertEqual(usulan.state, "draf")
         self.assertEqual(len(usulan.line_ids), 1)
 
-        # Terapkan koreksi
-        usulan.terapkan_koreksi_ke_stok()
+        with self.assertRaisesRegex(AccessError, "Hanya Head Divisi"):
+            usulan.with_user(self.user_operator).terapkan_koreksi_ke_stok()
+
+        warehouse_dago = self.env["stock.warehouse"].create({
+            "name": "Gudang Uji Dago",
+            "code": "TSDGO",
+            "company_id": self.location_gudang.company_id.id,
+        })
+        self.branch_dago.stock_warehouse_id = warehouse_dago
+        line = usulan.line_ids
+        so.branch_id = self.branch_dago
+        line.location_id = warehouse_dago.lot_stock_id
+        with self.assertRaisesRegex(AccessError, "di luar cakupan"):
+            usulan.with_user(self.user_head).terapkan_koreksi_ke_stok()
+        so.branch_id = self.branch_sunda
+
+        with self.assertRaisesRegex(AccessError, "Lokasi koreksi"):
+            usulan.with_user(self.user_head).terapkan_koreksi_ke_stok()
+        line.location_id = self.location_gudang
+        quant = self.env["stock.quant"]
+        self.assertEqual(usulan.state, "draf")
+        self.assertEqual(quant._get_available_quantity(self.product_gula, self.location_gudang, strict=True), 20)
+
+        self.assertFalse(self.user_head.has_group("stock.group_stock_manager"))
+        usulan.with_user(self.user_head).terapkan_koreksi_ke_stok()
         self.assertEqual(usulan.state, "disetujui")
+        self.assertEqual(usulan.ditinjau_oleh, self.user_head)
+        self.assertEqual(quant._get_available_quantity(self.product_gula, self.location_gudang, strict=True), 19)
 
         # Setujui & Arsipkan
-        wizard = self.env["kisah.wizard.setujui.arsip"].create({
+        wizard = self.env["kisah.wizard.setujui.arsip"].with_user(self.user_head).create({
             "stock_opname_id": so.id,
             "setuju_kunci": True,
             "catatan_persetujuan": "Selesai dan disetujui",

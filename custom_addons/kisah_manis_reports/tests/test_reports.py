@@ -101,7 +101,9 @@ class TestReports(TransactionCase):
             "line_ids": [Command.create({"selisih_id": line.id, "product_id": product.id,
                 "location_id": native.id, "saldo_tercatat": 10,
                 "jumlah_dasar": 8, "jumlah_penyesuaian": -2})]})
-        correction.terapkan_koreksi_ke_stok()
+        head = new_test_user(self.env, "km_report_head", groups="kisah_manis.group_head",
+                             km_branch_ids=[Command.set(self.branch.ids)])
+        correction.with_user(head).terapkan_koreksi_ke_stok()
         rows = report._report_data()[1]
         self.assertEqual(rows[0][5:8], [10000, 8000, -2000])
         self.assertEqual(rows[0][10], -2000)
