@@ -130,6 +130,10 @@ class KisahStockOpname(models.Model):
                 else:
                     rec.status_penanganan = "Terbuka"
 
+    # akun tanpa email tetap boleh menulis catatan di chatter
+    def _message_compute_author(self, author_id=None, email_from=None, raise_on_email=True):
+        return super()._message_compute_author(author_id, email_from, raise_on_email=False)
+
     def write(self, vals):
         if not self.env.context.get("bypass_lock") and not self.env.context.get("install_mode"):
             for rec in self:
